@@ -1,6 +1,6 @@
 # The project format
 
-A project is one object, `window.PROJECT`, in `project/project.js`. The harness reads it and does the rest. The example in `starter/project/project.js` uses every part; start from it.
+A project is one object, `window.PROJECT`, in `project/project.js`. The harness reads it and does the rest. The example in `starter/project/project.js` (requiring SSO when members would lose access) uses most parts; start from it.
 
 ## The model
 
@@ -188,12 +188,19 @@ map: {
 | `h.esc(text)` | Text made safe for HTML. Use it for anything typed by the reviewer. |
 | `h.attrs({ go, p, act, arg, state })` | Just the navigation attributes, for your own elements. |
 
-`.btn` and `.textlink` are styled by `project.css` (or a kit), not by the harness.
+`.btn` and `.textlink` are styled by a kit (or `project.css`), not by the harness.
 
 ## Styling
 
-Product styles go in `project/project.css`, scoped under `.hx-viewport`. The harness's own classes all start with `hx-`; don't use that prefix. Support dark mode: the page sets `data-theme="dark"` or follows the system, so define colors as variables and redefine them for dark, as the example does.
+The product's look comes from a kit (`kits/spacefast/` or `kits/basic/`) linked in `index.html`. Anything extra goes in `project/project.css`, scoped under `.hx-viewport`. The harness's own classes all start with `hx-`; don't use that prefix. Support dark mode: the page sets `data-theme="dark"` or follows the system, so define colors as variables and redefine them for dark, as the kits do.
 
 ## Debugging
 
 In the browser console, `Proto.ids()`, `Proto.open("2b")`, `Proto.currentId()`, `Proto.paths()` and `Proto.state` help find a state that won't match. The harness logs `[prototype]` warnings for a missing screen, action or form.
+
+## Patterns from the example
+
+- **Choice redraws in place.** Picking Optional or Required runs `api.update({ mode })`: same page, no history step, and the warning appears under the choice.
+- **A detour keeps the way back.** `seePeople` goes to the other page with the setup's params in `p.back`; `backToSetup` goes back with them, so the choice survives. The "back" state has its own ID (1e).
+- **Exclusive matches.** 1b, 1c and 1e all show the setup page with Required; their `match` functions don't overlap, so each opens as itself.
+- **Scenario switches change the same screen.** "You're the team owner" off turns 1b into 1d, the read-only version.

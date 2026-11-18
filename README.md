@@ -28,8 +28,9 @@ skills/design-prototyping-template/
   references/              the project format, conventions, the Spacefast kit, publishing
   starter/                 copy this to start a prototype
     harness/               the review tool (not edited per project)
-    project/               the example project: replace it with yours
-    kits/spacefast/        optional Spacefast look and helpers
+    project/               the example project (requiring SSO, from the Spacefast SSO prototype): replace it with yours
+    kits/spacefast/        Spacefast look and helpers
+    kits/basic/            neutral components for other products
     scripts/               build (one self-contained HTML file) and automated checks
 ```
 

@@ -4,13 +4,13 @@ Spacefast's product look for prototypes: tokens (light and dark), the Strichpunk
 
 ## Turn it on
 
-In `index.html`, uncomment the kit's two lines (`kits/spacefast/kit.css` and `kits/spacefast/kit.js`). Then remove the example components from `project/project.css` (the kit styles `.btn`, `.card`, `.input` and so on itself) and keep only your project's own additions there.
+The starter has it on: `index.html` links `kits/spacefast/kit.css` and loads `kits/spacefast/kit.js`, and the example project (requiring SSO) is built with it. For another product, swap both lines for the basic kit (`kits/basic/kit.css`, neutral components, no script) or your own styles, and stop using `SF.*`.
 
-`kits/spacefast/demo-project.js` uses every helper. To see it, point the project `<script>` in `index.html` at it, build, and open `dist/index.html`.
+`project/project.js` (the example) shows the settings window, a setup step with a radio choice and the warning notice, and a dashboard page with a way back. `kits/spacefast/demo-project.js` shows the rest: the sign-in card, fields and alerts. To see it, point the project `<script>` in `index.html` at it, build, and open `dist/index.html`.
 
 ## Helpers
 
-Every helper returns an HTML string. Navigation options are the harness's: `{ go, p }`, `{ act, arg }`.
+Every helper returns an HTML string. Navigation options are the harness's: `{ go, p }`, `{ state }`, `{ act, arg }`.
 
 | Helper | What it draws |
 | --- | --- |
@@ -28,7 +28,9 @@ Every helper returns an HTML string. Navigation options are the harness's: `{ go
 | `SF.sbtn(label, { primary, danger, disabled, … })`, `SF.sbtns(...)` | Small pill buttons for settings, right-aligned group |
 | `SF.flow({ back, title, desc, body, buttons, foot })` | A page inside the settings window (a setup step), with "← back" |
 | `SF.group(label, inner)`, `SF.fact(icon, k, v, aside)`, `SF.value(k, v)`, `SF.hint(text)` | Building blocks for setup steps |
-| `SF.warn({ title, text, rows })` | The dashboard's warning notice, with optional rows that each have an action |
+| `SF.radios({ name, value, options:[{ value, title, desc }], change, disabled })` | Large radio options; `change` names the action that runs when one is picked |
+| `SF.warn({ title, text, rows:[{ label, note, action }] })` | The dashboard's warning notice, with optional rows that each have an action |
+| `SF.chips(selected, [[label, count]])`, `SF.person(name, email, badge)` | Filter chips; a person row |
 
 The kit's CSS also includes the class names those helpers use (`ts-*`, `dash`, `auth`, `card`), so you can write the markup by hand when a helper doesn't fit.
 
