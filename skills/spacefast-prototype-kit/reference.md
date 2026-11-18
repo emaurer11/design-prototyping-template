@@ -1,12 +1,16 @@
-# Spacefast kit
+# Spacefast prototype kit
 
 Spacefast's product look for prototypes: tokens (light and dark), the Strichpunkt Sans font, the sign-in card, buttons, fields, alerts, badges, the dashboard shell and the Team settings window with its cards, rows, fact rows and warning notice. It was taken from the SSO prototype (Nov 2026), which followed `apps/my` and the "VIP x Spacefast" Figma file.
 
-## Turn it on
+## Use it in a prototype
 
-The starter has it on: `index.html` links `kits/spacefast/kit.css` and loads `kits/spacefast/kit.js`, and the example project (requiring SSO) is built with it. For another product, swap both lines for the basic kit (`kits/basic/kit.css`, neutral components, no script) or your own styles, and stop using `SF.*`.
+1. Copy `files/kit.css` and `files/kit.js` into the prototype's `project/spacefast/` folder.
+2. In the prototype's `index.html`, link `project/spacefast/kit.css` after the harness stylesheet, and load `project/spacefast/kit.js` before `project/project.js`. Remove the basic kit if it's linked.
+3. Build screens with `SF.*` (below). The design-prototyping-template's own example is built this way, so it's a good model for settings screens, a setup step with a choice and a warning, and a dashboard page with a way back.
 
-`project/project.js` (the example) shows the settings window, a setup step with a radio choice and the warning notice, and a dashboard page with a way back. `kits/spacefast/demo-project.js` shows the rest: the sign-in card, fields and alerts. To see it, point the project `<script>` in `index.html` at it, build, and open `dist/index.html`.
+`files/demo-project.js` shows the rest of the kit: the sign-in card, fields and alerts. To see it, point the prototype's project `<script>` at a copy of it, build, and open `dist/index.html`.
+
+When the kit is updated here, prototypes keep their own copy until someone copies the new files in.
 
 ## Helpers
 

@@ -1,9 +1,11 @@
-/* Spacefast kit helpers. Load after kit.css is linked and before project/project.js:
-     <script src="kits/spacefast/kit.js"></script>
+/* Spacefast kit helpers (from the spacefast-prototype-kit skill). In a prototype built
+   with the design-prototyping-template skill, copy this file to project/spacefast/kit.js
+   and load it before project/project.js:
+     <script src="project/spacefast/kit.js"></script>
    Every helper returns an HTML string, so a screen's render() can compose them:
      render: (s, h) => SF.auth("Sign in or sign up", "Enter your email to continue.", `...`)
    Interactions still use the harness's attributes (data-go, data-act, data-form).
-   See references/spacefast-kit.md for every helper and the spacing rules. */
+   See the kit skill's reference.md for every helper and the spacing rules. */
 (() => {
 const i = (n) => `<i class="ph ph-${n}" aria-hidden="true"></i>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));

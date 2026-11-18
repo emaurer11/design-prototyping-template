@@ -5,7 +5,7 @@ How designers using this template expect prototypes to be built. These came out 
 ## What a prototype is for
 
 - **It's a design prototype.** Mock everything behind the UI: data, accounts, sign-in, agents, third-party pages. Nothing calls a real service.
-- **Stay close to the real product.** Build on the product's current components, tokens and copy (a kit, or the real code as reference). Invent only what the design changes, and say so in the notes.
+- **Stay close to the real product.** Build on the product's current components, tokens and copy: its kit, its real components, or its code as reference (see `bring-your-own-ui.md`). Invent only what the design changes, and say so in the notes.
 - **Cover the whole flow, including the edges.** Empty states, errors, permissions (owner vs admin vs member), limits, expired links, the way back after a detour. Reviewers find the gaps in edge states, not the happy path.
 - **Keep demo data apart from screens.** People, teams and content live in constants at the top of `project.js` (or a separate data file), so a later version can swap them.
 - **Label what's real.** In notes, separate what exists today, what this design proposes and what's still open. Put the API or backend changes the design needs on the Decisions page.
@@ -47,7 +47,7 @@ How designers using this template expect prototypes to be built. These came out 
 
 ## Visual
 
-- Use a spacing scale on a 4px grid and keep it consistent across screens (see the Spacefast kit's rules for an example).
+- Use a spacing scale on a 4px grid and keep it consistent across screens (the spacefast-prototype-kit skill's rules are an example).
 - Text links aren't underlined unless the product does it.
 - Dividers inside colored notices use the neutral border color, not a tint of the notice.
 - Support dark mode and phone width (390px) without horizontal scrolling.

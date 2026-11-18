@@ -144,10 +144,22 @@ function notesHtml(sc) {
       <div>${n.q?.length ? `<aside class="hx-ncol hx-q" aria-label="Open questions"><h3>Open questions</h3>${n.q.map(x => `<p>${x}</p>`).join("")}</aside>` : ""}</div>
     </div></details>`;
 }
+const failed = (err) => `<p style="padding:24px;color:#eb0e00">This screen failed to render: ${esc(err.message)}</p>`;
+// The last mount's cleanup, run before the next redraw replaces its element.
+let unmount = null;
+function runMount() {
+  const el = document.querySelector("[data-hx-mount]"), sc = SCREENS[S.screen];
+  if (!el || !sc || typeof sc.mount !== "function") return;
+  try { const r = sc.mount(el, ctx(), api); unmount = typeof r === "function" ? r : null; }
+  catch (err) { console.error(err); el.innerHTML = failed(err); }
+}
 function browserFrame(sc, id) {
   const url = typeof sc.url === "function" ? sc.url(ctx(), h) : (sc.url || "");
   let body = "";
-  try { body = sc.render(ctx(), h); } catch (err) { console.error(err); body = `<p style="padding:24px;color:#eb0e00">This screen failed to render: ${esc(err.message)}</p>`; }
+  // A screen draws itself either as an HTML string (render) or into an element (mount),
+  // which is how real components (React, Web Components…) plug in.
+  if (typeof sc.mount === "function") body = `<div class="hx-mount" data-hx-mount></div>`;
+  else try { body = sc.render(ctx(), h); } catch (err) { console.error(err); body = failed(err); }
   return `<div class="hx-browser">
     <div class="hx-urlbar"><span class="hx-dots" aria-hidden="true"><span></span><span></span><span></span></span>
       <span class="hx-navs"><button type="button" class="hx-nav" data-hx="back" aria-label="Back" ${hi > 0 ? "" : "disabled"}>${i("arrow-left")}</button><button type="button" class="hx-nav" data-hx="forward" aria-label="Forward" ${hi < HIST.length - 1 ? "" : "disabled"}>${i("arrow-right")}</button></span>
@@ -287,6 +299,7 @@ function decView() {
     ${qs.length ? `<ul>${qs.map(([id, q]) => `<li><button type="button" class="hx-qid" data-hx-open="${id}">${id}</button>${q}</li>`).join("")}</ul>` : `<p class="hx-empty">None yet. Add <code>q</code> to a screen's notes and it shows up here.</p>`}</div>`;
 }
 function render() {
+  if (unmount) { try { unmount(); } catch (err) { console.error(err); } unmount = null; }
   document.querySelectorAll("[data-hx-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hxView === S.view)));
   const app = document.getElementById("hx-app");
   const side = document.querySelector(".hx-side"), sideTop = side?.scrollTop || 0;
@@ -304,6 +317,7 @@ function render() {
   }
   const st = document.querySelector(".hx-stage"); if (st && sameView && sameScreen) st.scrollTop = stageTop;
   render.lastView = S.view; render.lastScreen = S.screen;
+  if (S.view === "proto" || S.view === "dir") runMount();
   if (typeof P.afterRender === "function") { try { P.afterRender(ctx(), api); } catch (err) { console.error(err); } }
 }
 

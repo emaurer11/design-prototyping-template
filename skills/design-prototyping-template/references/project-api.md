@@ -56,13 +56,15 @@ screens: {
   invite: {
     title: "Invite people",                                   // fallback name
     url: (s) => `<b>app.example.com</b>/team/invite`,           // the fake address bar; bold the host
-    render: (s, h) => `…html…`,                                 // the page
+    render: (s, h) => `…html…`,                                 // the page (or mount, below)
     notes: (s) => ({ when, do:[…], q:[…], src, links:[{ label, url }] }),   // or a plain object
   },
 },
 ```
 
 `render` returns an HTML string. Use template literals and the helpers in `h`. Keep markup semantic (real buttons, labels for fields, headings in order).
+
+To render real components instead (React, Web Components), give the screen `mount: (el, s, api) => { …; return cleanup; }` in place of `render`. The harness gives it an empty element inside the fake browser after each redraw and calls the cleanup before the next one. Details in `bring-your-own-ui.md`.
 
 `notes` explain the screen to reviewers. `when` is when it shows; `do` is a list of how it behaves; `q` is open questions (they also appear on the Decisions page); `src` is a short quote or citation; `links` are sources. Write them for the state on screen: notes can depend on `s`.
 
@@ -188,11 +190,11 @@ map: {
 | `h.esc(text)` | Text made safe for HTML. Use it for anything typed by the reviewer. |
 | `h.attrs({ go, p, act, arg, state })` | Just the navigation attributes, for your own elements. |
 
-`.btn` and `.textlink` are styled by a kit (or `project.css`), not by the harness.
+`.btn` and `.textlink` are styled by the product's UI (a kit or `project.css`), not by the harness.
 
 ## Styling
 
-The product's look comes from a kit (`kits/spacefast/` or `kits/basic/`) linked in `index.html`. Anything extra goes in `project/project.css`, scoped under `.hx-viewport`. The harness's own classes all start with `hx-`; don't use that prefix. Support dark mode: the page sets `data-theme="dark"` or follows the system, so define colors as variables and redefine them for dark, as the kits do.
+The product's look comes from the UI the project brings (see `bring-your-own-ui.md`), linked in `index.html`. Anything extra goes in `project/project.css`, scoped under `.hx-viewport`. The harness's own classes all start with `hx-`; don't use that prefix. Support dark mode: the page sets `data-theme="dark"` or follows the system, so define colors as variables and redefine them for dark, as the kits do.
 
 ## Debugging
 

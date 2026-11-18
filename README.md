@@ -8,13 +8,13 @@ A template for clickable design prototypes that your AI agent builds for you. Yo
 - **Decisions**: the assumptions, the API changes the design asks for, and every open question from the screens.
 - **Notes** under every screen, links to every state and path, back/forward, dark mode and phone width.
 
-It started as the Spacefast SSO prototype and was split into a reusable harness, an agent skill, a blank example and an optional Spacefast kit.
+It started as the Spacefast SSO prototype. The template itself is product-agnostic: each prototype brings its product's UI, from a product kit, the product's real components, or a neutral basic kit.
 
 ## Use it
 
-1. **Give your agent the skill.** The skill is `skills/design-prototyping-template/`.
-   - Claude Code: copy that folder into `~/.claude/skills/` (or into a project's `.claude/skills/`).
-   - Other agents: point them at `skills/design-prototyping-template/SKILL.md`.
+1. **Give your agent the skill.** The skill is `skills/design-prototyping-template/`. For Spacefast prototypes, add `skills/spacefast-prototype-kit/` too.
+   - Claude Code: copy the folders into `~/.claude/skills/` (or into a project's `.claude/skills/`).
+   - Other agents: point them at each folder's `SKILL.md`.
 2. **Ask for a prototype**, for example: "Use the design prototyping template to prototype the invite flow from this brief, including the errors and the no-seats state."
 3. **Review it** in your browser. The agent builds `dist/index.html` and can publish it to a Space for comments.
 
@@ -25,16 +25,23 @@ The agent copies `starter/` into a new folder for each prototype and only edits 
 ```
 skills/design-prototyping-template/
   SKILL.md                 instructions for the agent
-  references/              the project format, conventions, the Spacefast kit, publishing
+  references/              the project format, conventions, bringing your own UI, publishing
   starter/                 copy this to start a prototype
     harness/               the review tool (not edited per project)
-    project/               the example project (requiring SSO, from the Spacefast SSO prototype): replace it with yours
-    kits/spacefast/        Spacefast look and helpers
-    kits/basic/            neutral components for other products
+    project/               the example project (requiring SSO, from the Spacefast SSO prototype), with
+                           its product UI in project/spacefast/: replace it with yours
+    kits/basic/            neutral components for products with nothing to bring yet
     scripts/               build (one self-contained HTML file) and automated checks
+skills/spacefast-prototype-kit/
+  SKILL.md, reference.md   Spacefast's UI for prototypes: tokens, sign-in card, dashboard,
+  files/                   Team settings window, warning notice, and SF.* helpers
 ```
 
 The example is live at https://design-prototyping-template.space.fast/ (VIP Product Design team access). To build it yourself: `cd skills/design-prototyping-template/starter && node scripts/build.mjs`, then open `dist/index.html`.
+
+## Adding a kit for another product
+
+See `references/bring-your-own-ui.md` › "Making a kit for a product". A kit is its own small skill, like `spacefast-prototype-kit`, owned by people who prototype that product.
 
 ## Status
 

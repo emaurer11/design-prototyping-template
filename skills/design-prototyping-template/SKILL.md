@@ -22,12 +22,12 @@ You write only the project: screens, states, paths and decisions in `project/pro
 1. Copy `starter/` from this skill to a new folder named for the project (for example `invite-flow-prototype/`). Ask the designer where if they haven't said.
 2. Read `references/project-api.md` before writing anything. It's the whole format.
 3. Read `references/conventions.md`. These are the rules designers here expect.
-4. Pick the kit. The starter uses the Spacefast kit; read `references/spacefast-kit.md` for a Spacefast prototype. For any other product, switch `index.html` to `kits/basic/kit.css` (or the product's own styles) and drop `kits/spacefast/kit.js`.
-5. Replace the example in `project/project.js` with the project. Keep the example's structure. The example (requiring SSO when members would lose access, from the Spacefast SSO prototype) shows scenario switches, a guided path, an inline warning, a detour to another page with a way back, and notes with sources.
+4. Bring the product's UI. Read `references/bring-your-own-ui.md`: use the product's kit skill if one exists (for Spacefast, spacefast-prototype-kit), or its real components through a screen's `mount`, or the basic kit. Then remove the example's `project/spacefast/` folder and its two lines in `index.html`, unless the prototype is of Spacefast.
+5. Replace the example in `project/project.js` with the project. Keep the example's structure. The example (requiring SSO when members would lose access, from the Spacefast SSO prototype) shows scenario switches, a guided path, an inline warning, a detour to another page with a way back, notes with sources, and a product kit brought into `project/`.
 6. Build and check (below) after every meaningful change, not just at the end.
 7. Publish when the designer asks (see `references/publishing.md`).
 
-Before building, get what you need from the designer in one round: the flow and its edge cases, the source material (brief, Figma, PRs, threads), who reviews it, and whether it's for Spacefast. Research the source material first; quote it in each screen's notes.
+Before building, get what you need from the designer in one round: the flow and its edge cases, the source material (brief, Figma, PRs, threads), who reviews it, and which product it's for (so you can find its kit or components). Research the source material first; quote it in each screen's notes.
 
 ## Build and check
 
@@ -50,18 +50,18 @@ The check opens every state ID and confirms it shows that ID, that no screen thr
 
 ```
 starter/
-  index.html             loads the harness, an optional kit, then the project
+  index.html             loads the harness, the product's UI, then the project
   harness/               the review tool. Don't edit.
   project/project.js     the project: screens, states, paths, actions, decisions (the example to replace)
-  project/project.css    anything the project needs beyond its kit
-  kits/spacefast/        Spacefast look and helpers (kit.css, kit.js, demo-project.js)
-  kits/basic/            neutral components for products without a kit
+  project/project.css    anything the project needs beyond the product's UI
+  project/spacefast/     the example's product UI: a copy of the Spacefast kit
+  kits/basic/            neutral components for products with nothing to bring yet
   vendor/phosphor/       the Phosphor icon font (h.i("name"))
   scripts/build.mjs      single-file build into dist/
   scripts/check.mjs      automated checks
 references/
   project-api.md         the project format, field by field
   conventions.md         design and prototyping rules
-  spacefast-kit.md       the Spacefast kit's helpers and spacing rules
+  bring-your-own-ui.md   product kits, real components (mount), the basic kit, making a kit
   publishing.md          publishing to Spacefast and other hosts
 ```

@@ -3,7 +3,8 @@
    dashboard shell, the Team settings window and its cards, rows, fact rows and
    warning notice. Taken from the SSO prototype (Nov 2026), which followed
    apps/my and Emily's Figma frames in "VIP x Spacefast".
-   Load it in index.html, then build screens with the helpers in kit.js.
+   Copy it to project/spacefast/kit.css in a prototype, link it in index.html, and build
+   screens with the helpers in kit.js. (From the spacefast-prototype-kit skill.)
    It styles plain class names (.btn, .card, .auth…) inside the fake browser only;
    the harness uses hx- classes, so nothing here touches it. */
 @import url("https://fonts.googleapis.com/css2?family=Strichpunkt+Sans:wght@400..900&display=swap");

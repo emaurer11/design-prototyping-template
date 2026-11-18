@@ -13,7 +13,8 @@
      actions    what data-act buttons and data-change fields do
      decisions  the Decisions page
    s is { screen, p, scn }: the current screen, its params and the scenario.
-   h has helpers (h.btn, h.i, h.esc…); SF has the Spacefast kit's (kits/spacefast/kit.js). */
+   h has helpers (h.btn, h.i, h.esc…). SF is the example's product UI: a copy of the
+   Spacefast kit in project/spacefast/ (from the spacefast-prototype-kit skill). */
 
 // ---- Demo data: kept apart from the screens so it can be swapped ----------
 const ORG = { name:"Northwind Media", slug:"northwind", owner:"Alex Kim", admin:"Priya Shah", idp:"Okta" };
