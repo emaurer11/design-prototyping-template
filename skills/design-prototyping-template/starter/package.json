@@ -1,0 +1,13 @@
+{
+  "name": "design-prototype",
+  "private": true,
+  "type": "module",
+  "description": "A clickable design prototype built from Emily's Design Prototyping Template.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

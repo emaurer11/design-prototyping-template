@@ -1,0 +1,71 @@
+// Check the built prototype: every directory ID opens and shows that ID, no
+// screen throws, every guided-path step has a matching state, and nothing
+// scrolls sideways at phone width.
+// Needs Playwright: `npm i -D playwright && npx playwright install chromium`
+// (skip both if your environment already has it). Run after build: `node scripts/check.mjs`.
+import { resolve, dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const url = pathToFileURL(join(root, "dist", "index.html")).href;
+let chromium;
+try { ({ chromium } = await import("playwright")); }
+catch {
+  // Fall back to a globally installed Playwright (CommonJS lookup honors NODE_PATH).
+  try { ({ chromium } = (await import("node:module")).createRequire(import.meta.url)("playwright")); }
+  catch { console.error("Playwright isn't installed. Run: npm i -D playwright && npx playwright install chromium"); process.exit(2); }
+}
+
+const browser = await chromium.launch();
+const problems = [], warnings = [];
+async function run(width, label) {
+  const page = await browser.newPage({ viewport:{ width, height:900 } });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => { if (m.type() === "error" || (m.type() === "warning" && m.text().startsWith("[prototype]"))) errors.push(m.text()); });
+  await page.goto(url);
+  await page.waitForFunction(() => window.Proto);
+  const ids = await page.evaluate(() => Proto.ids());
+  const dupes = ids.filter((v, i) => ids.indexOf(v) !== i);
+  if (dupes.length) problems.push(`Duplicate IDs: ${[...new Set(dupes)].join(", ")}`);
+  for (const id of ids) {
+    errors.length = 0;
+    await page.evaluate((x) => Proto.open(x), id);
+    const shown = await page.evaluate(() => Proto.currentId());
+    if (shown !== id) problems.push(`${label}: opening ${id} shows ${shown}. Check the states' match functions (the first match wins).`);
+    const failed = await page.locator(".hx-viewport").innerText().then(t => t.includes("This screen failed to render"));
+    if (failed) problems.push(`${label}: ${id} failed to render`);
+    if (errors.length) problems.push(`${label}: ${id} logged: ${errors.join(" | ")}`);
+    if (width < 500) {
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (over > 1) problems.push(`${label}: ${id} scrolls sideways by ${over}px at ${width}px wide`);
+    }
+  }
+  if (width >= 500) {
+    const paths = await page.evaluate(() => Proto.paths());
+    for (const p of paths) for (const st of p.steps) if (!st.state) warnings.push(`Path "${p.title}", step ${st.step}: no directory state matches it ("${st.text}"). Add a state so reviewers can find it.`);
+    for (const v of ["dir", "map", "dec"]) {
+      errors.length = 0;
+      await page.click(`[data-hx-view="${v}"]`);
+      if (errors.length) problems.push(`${v} view logged: ${errors.join(" | ")}`);
+    }
+    // Links people share: a state, a directory state and a guided path, opened fresh.
+    const last = ids[ids.length - 1];
+    await page.goto("about:blank"); await page.goto(`${url}#${last}`); await page.waitForFunction(() => window.Proto);
+    if (await page.evaluate(() => Proto.currentId()) !== last) problems.push(`A link to #${last} doesn't open ${last}`);
+    await page.goto("about:blank"); await page.goto(`${url}#dir-${last}`); await page.waitForFunction(() => window.Proto);
+    if (await page.evaluate(() => Proto.state.view) !== "dir") problems.push(`A link to #dir-${last} doesn't open the directory`);
+    if (paths[0]) {
+      await page.goto("about:blank"); await page.goto(`${url}#path-${paths[0].id}`); await page.waitForFunction(() => window.Proto);
+      if (await page.evaluate(() => Proto.state.path) !== paths[0].id) problems.push(`A link to #path-${paths[0].id} doesn't start that path`);
+    }
+    console.log(`${ids.length} states, ${paths.length} guided paths`);
+  }
+  await page.close();
+}
+await run(1440, "desktop");
+await run(390, "phone");
+await browser.close();
+warnings.forEach(w => console.log("warning: " + w));
+if (problems.length) { problems.forEach(p => console.log("problem: " + p)); console.log(`\n${problems.length} problem(s).`); process.exit(1); }
+console.log("All checks passed.");

@@ -1,0 +1,66 @@
+---
+name: design-prototyping-template
+description: Build a clickable design prototype of a product flow, with guided paths, a live screen directory, state IDs for comments, a flow map and a decisions page, from this template. Use when a designer asks to prototype a flow, mock up a multi-screen feature with its edge cases and error states, or start a new prototype "in the template".
+keywords: [design, prototyping, prototype, flows, ux]
+---
+
+# Design prototyping template
+
+A prototype built from this template is one HTML page that reviewers can click through like the real product. Around the product UI, the template's harness adds the review tooling:
+
+- **Prototype view:** the product inside a fake browser. Everything works. A sidebar offers guided paths (step-by-step walkthroughs) and switches that change the scenario.
+- **Directory:** every state, each with a short ID ("2b") people use in comments. It's live: clicking through moves the highlight.
+- **Flow map:** each guided path drawn as the states it passes through.
+- **Decisions:** the project's assumptions and asks, plus every open question from the screens' notes.
+- **Notes under each screen:** when it shows, how it behaves, the source, and open questions.
+- **Links:** every state and every guided path can be linked directly. History, back/forward and dark mode come built in.
+
+You write only the project: screens, states, paths and decisions in `project/project.js`, and styles in `project/project.css`. Never edit `harness/`.
+
+## Start a prototype
+
+1. Copy `starter/` from this skill to a new folder named for the project (for example `invite-flow-prototype/`). Ask the designer where if they haven't said.
+2. Read `references/project-api.md` before writing anything. It's the whole format.
+3. Read `references/conventions.md`. These are the rules designers here expect.
+4. If the prototype is of Spacefast, read `references/spacefast-kit.md` and turn the kit on in `index.html`.
+5. Replace the example in `project/project.js` and `project/project.css` with the project. Keep the example's structure.
+6. Build and check (below) after every meaningful change, not just at the end.
+7. Publish when the designer asks (see `references/publishing.md`).
+
+Before building, get what you need from the designer in one round: the flow and its edge cases, the source material (brief, Figma, PRs, threads), who reviews it, and whether it's for Spacefast. Research the source material first; quote it in each screen's notes.
+
+## Build and check
+
+```sh
+node scripts/build.mjs     # writes dist/index.html, a single self-contained file
+node scripts/check.mjs     # needs Playwright (see the script's header)
+```
+
+The check opens every state ID and confirms it shows that ID, that no screen throws, that every guided-path step has a matching directory state, and that nothing scrolls sideways at 390px. Fix every problem it reports. Then click through each guided path yourself (or with Playwright) and look at screenshots of the screens you changed, in light and dark.
+
+## How to work with the designer
+
+- Show a mockup or describe the change before building anything large, and confirm the state ID it lands on.
+- Give state IDs when you report changes ("the empty state is now 1b"), and keep IDs stable. When you renumber, add the old ID to `aliases` so links in comments keep working.
+- When the designer sends feedback, change the smallest thing that answers it, then say which IDs changed.
+- Keep one unified UI unless a condition is really necessary; ask before adding a variant for a team size, role or plan.
+- Mark what's real today, what's proposed and what's open in the notes, so nobody mistakes a proposal for shipped behavior.
+
+## Files
+
+```
+starter/
+  index.html             loads the harness, an optional kit, then the project
+  harness/               the review tool. Don't edit.
+  project/project.js     the project: screens, states, paths, actions, decisions
+  project/project.css    the product's look inside the fake browser
+  kits/spacefast/        optional Spacefast look and helpers (kit.css, kit.js, demo-project.js)
+  vendor/phosphor/       the Phosphor icon font (h.i("name"))
+  scripts/build.mjs      single-file build into dist/
+  scripts/check.mjs      automated checks
+references/
+  project-api.md         the project format, field by field
+  conventions.md         design and prototyping rules
+  spacefast-kit.md       the Spacefast kit's helpers and spacing rules
+  publishing.md          publishing to Spacefast and other hosts
+```
