@@ -64,6 +64,7 @@ starter/
   vendor/phosphor/       the Phosphor icon font (h.i("name"))
   scripts/build.mjs      single-file build into dist/
   scripts/check.mjs      automated checks
+  .gitignore             keeps builds and Spacefast CLI temp files out of git
 references/
   project-api.md         the project format, field by field
   conventions.md         design and prototyping rules

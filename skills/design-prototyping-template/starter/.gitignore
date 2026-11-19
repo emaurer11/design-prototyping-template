@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.DS_Store
+# Spacefast CLI temp files (keep .spacefast/space.json: it links the project to its Space)
+.spacefast/.spacefast-*
+.spacefast/.space-link-*.tmp

@@ -8,10 +8,16 @@ Always run `node scripts/check.mjs` before publishing.
 
 A Space gives reviewers a stable link and comments on the page itself.
 
-- Publish `dist/` to a Space with the Spacefast MCP tools or the `sf` CLI, whichever the session has. Follow the Spacefast instructions the tools give (they cover choosing the team and the Space).
-- Ask the designer which team and Space. Default to their design team with **team access** (never public) for unreleased work, and turn comments on.
-- Keep publishing to the same Space so the link and its comments stay. Each publish makes a new version; older versions stay reachable at `--vN` links.
-- After publishing, give the designer the link and the IDs that changed. Remind reviewers to refresh if they had it open.
+**Use the Spacefast CLI.** A built prototype is one file of several hundred KB. The Spacefast MCP tools upload file contents through the conversation in small chunks, which takes dozens of calls for a file that size, so publish with the CLI instead:
+
+- Run it with `npx -y spacefast@latest …` (no install needed), or use an installed `sf`. If it isn't signed in, its first run asks the designer to sign in in the browser; with the Spacefast MCP connected, its `cli_login` tool can sign the CLI in. Ask the designer before installing or signing in anything.
+- **First publish** (creates the Space): `npx -y spacefast@latest publish dist --prebuilt --wait --team <team> --access private --name "<Prototype name>" --slug <short-name>`. `--access private` means the designer's team only. Ask which team; default to their design team, and never publish unreleased work as public.
+- **Later publishes** go to the same Space, so the link and its comments stay: `npx -y spacefast@latest publish dist --prebuilt --wait --space <space id or slug>`. Each publish makes a new version; older versions stay reachable at `--vN` links.
+- **If a first publish is interrupted,** the Space may already exist, empty. The CLI saves it in `.spacefast/` in the project, so run the publish again from the same folder (or with `--space`) instead of creating a second Space.
+
+**Turn comments on everywhere.** A new Space starts with comments on version links only. With the Spacefast MCP, `updateSpaceCollaboration` with `surface: "everywhere"` turns them on for the live link too; otherwise ask the designer to turn them on in the Space's settings.
+
+After publishing, give the designer the link and the IDs that changed. Remind reviewers to refresh if they had it open. If the prototype replaces an older one people already comment on, ask before publishing over that Space.
 
 ## Other hosts
 
