@@ -15,7 +15,11 @@ A Space gives reviewers a stable link and comments on the page itself.
 - **Later publishes** go to the same Space, so the link and its comments stay: `npx -y spacefast@latest publish dist --prebuilt --wait --space <space id or slug>`. Each publish makes a new version; older versions stay reachable at `--vN` links.
 - **If a first publish is interrupted,** the Space may already exist, empty. The CLI saves it in `.spacefast/` in the project, so run the publish again from the same folder (or with `--space`) instead of creating a second Space.
 
-**Turn comments on everywhere.** A new Space starts with comments on version links only. With the Spacefast MCP, `updateSpaceCollaboration` with `surface: "everywhere"` turns them on for the live link too; otherwise ask the designer to turn them on in the Space's settings.
+**Turn comments on everywhere.** A new Space starts with comments on version links only, which is confusing for reviewers. Turn them on for the live link too, right after the first publish:
+
+- With the CLI: read the current revision with `npx -y spacefast@latest api GET /v1/spaces/<space id>/collaboration`, then `npx -y spacefast@latest api PATCH /v1/spaces/<space id>/collaboration -i '{"expectedRevision":<revision>,"settings":{"surface":"everywhere"}}'`.
+- With the Spacefast MCP: `updateSpaceCollaboration` with the same body.
+- It applies right away, without a republish.
 
 After publishing, give the designer the link and the IDs that changed. Remind reviewers to refresh if they had it open. If the prototype replaces an older one people already comment on, ask before publishing over that Space.
 
