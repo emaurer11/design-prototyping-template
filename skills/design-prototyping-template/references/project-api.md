@@ -26,6 +26,10 @@ meta: {
   logo: SF.logo,                      // SVG string shown before the title (optional)
   intro: "…",                         // sidebar intro (optional)
   switchesTitle: "Adjust company setup",   // label of the scenario fold (optional)
+  switchesLead: "Change these to see how the flow behaves for a different company setup.",   // the fold's first line (optional)
+  switchesLeadPath: "This path set these for you…",   // the same line while a guided path runs (optional)
+  srcLabel: "From the thread",        // heading over every screen's source quote (optional; a screen's notes can override it)
+  doneText: "That's the whole path. Exit to pick another one.",   // the guide's message at the end of a path (optional)
 }
 ```
 
@@ -162,7 +166,7 @@ forms: {
 | --- | --- |
 | `api.s` | The current `{ screen, p, scn }` |
 | `api.go(screen, p)` | Go to a screen. Adds a history step (back works). |
-| `api.go(screen, p, { scn })` | Go to a screen and change the scenario in the same step: one redraw, one history entry. Use this whenever an action both changes data and moves on. |
+| `api.go(screen, p, { scn })` | Go to a screen and change the scenario in the same step: one redraw, one history entry. Use this whenever an action changes data. If the screen and its params stay the same (a result shown in place), it updates the current history step instead of adding one. |
 | `api.update(patch)` | Merge into the current `p` and redraw, without a history step. Use for opening menus, picking options, inline errors. |
 | `api.setScn(patch)` | Change the scenario and redraw in place, without a history step. Don't follow it with `api.go`; use `api.go(…, { scn })`. |
 | `api.openState(id)` | Open a directory state. |
@@ -201,7 +205,7 @@ map: {
 },
 ```
 
-`kind` is `ok`, `bad`, `warn` (a colored dot) or `gate` (an outlined decision box). `map.before` and `map.after` (a string, or a function of `(s, h)`) add content above or below the columns, such as a table (`<table class="hx-table">`).
+`kind` is `ok`, `bad`, `warn` (a colored dot) or `gate` (an outlined decision box). A node's `note` adds a short grey line under its box. `map.before` and `map.after` (a string, or a function of `(s, h)`) add content above or below the columns, such as a table (`<table class="hx-table">`).
 
 ### afterRender (optional)
 
@@ -228,11 +232,16 @@ map: {
 | Class | For |
 | --- | --- |
 | `hx-lead-s` | A small grey lead line, like the one at the top of a fold |
+| `hx-lead` | A lead paragraph on the flow map or decisions |
 | `hx-picks` on a `<ul>`, `hx-pick` on each `<button>` (with `<b>` for the value and `<span>` for the line under it) | A list of things to try, like example emails that fill a field |
 | `hx-tag` (`info`, `warn`, `ok`) | A small tag, like "API change" in notes |
 | `hx-table` | A table on the flow map or decisions |
 | `hx-muted`, `hx-mono` | Grey text; monospace text |
 | `hx-card` | Wraps each `cards` entry (added for you) |
+
+`h.btn` and `h.link` work outside the fake browser too: there they look like the harness's own buttons (`primary` is the dark one), because product kits only style the inside. Links follow the text color.
+
+The harness's own chrome (header, sidebar, notes, map, decisions) uses the system font, whatever the product's font is. That's on purpose: it keeps the review tool separate from the design under review.
 
 For anything else, give your own class names (never starting with `hx-`) and style them in `project.css` under `.hx-side`, `.hx-notes` or `.hx-doc`. Every other `hx-` class is the harness's own: don't use or restyle it.
 

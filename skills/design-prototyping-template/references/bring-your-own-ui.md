@@ -57,6 +57,7 @@ If you find yourself rebuilding the same product's look for a second prototype, 
 ## Rules for any UI
 
 - Every class rule is scoped under `.hx-viewport` (the fake browser). Design tokens can be global CSS variables, so project content outside the fake browser can use them.
+- The product's font applies inside the fake browser only. The harness's chrome stays in the system font, so a port of a prototype that used its product font everywhere will look different outside the frame. That's expected.
 - The harness's classes start with `hx-`. Don't use or restyle them, except the public ones listed in `project-api.md` › Styling.
 - Support light and dark: the page sets `data-theme="dark"` on the root or follows the system.
 - Work at 390px wide without sideways scrolling.

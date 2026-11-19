@@ -1,20 +1,30 @@
 // Check the built prototype: every directory ID opens and shows that ID, no
 // screen throws, every guided-path step has a matching state, and nothing
 // scrolls sideways at phone width.
-// Needs Playwright (`npm i -D playwright`) and a browser: Playwright's Chromium
+// Needs Playwright (`npm install` in this folder installs it from package.json; a global
+// one or one in npx's cache works too) and a browser: Playwright's Chromium
 // (`npx playwright install chromium`) or an installed Google Chrome. Run after build: `node scripts/check.mjs`.
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const url = pathToFileURL(join(root, "dist", "index.html")).href;
-let chromium;
-try { ({ chromium } = await import("playwright")); }
-catch {
-  // Fall back to a globally installed Playwright (CommonJS lookup honors NODE_PATH).
-  try { ({ chromium } = (await import("node:module")).createRequire(import.meta.url)("playwright")); }
-  catch { console.error("Playwright isn't installed. Run: npm i -D playwright && npx playwright install chromium"); process.exit(2); }
+// Find Playwright: installed in this folder (`npm install`), global (NODE_PATH), or in npx's cache.
+async function findPlaywright() {
+  try { return (await import("playwright")).chromium; } catch {}
+  const { createRequire } = await import("node:module");
+  try { return createRequire(import.meta.url)("playwright").chromium; } catch {}
+  const { readdirSync, existsSync } = await import("node:fs");
+  const { homedir } = await import("node:os");
+  const cache = join(homedir(), ".npm", "_npx");
+  if (existsSync(cache)) for (const d of readdirSync(cache)) {
+    const pkg = join(cache, d, "node_modules", "playwright", "package.json");
+    if (existsSync(pkg)) { try { return createRequire(pkg)("playwright").chromium; } catch {} }
+  }
+  return null;
 }
+const chromium = await findPlaywright();
+if (!chromium) { console.error("Playwright isn't installed. Run `npm install` in this folder (it's in package.json), or `npm i -D playwright`."); process.exit(2); }
 
 // Playwright's own Chromium if it's downloaded; otherwise the Chrome installed on this computer.
 let browser;

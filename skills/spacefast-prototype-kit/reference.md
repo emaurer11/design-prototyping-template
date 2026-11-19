@@ -40,7 +40,7 @@ The kit's CSS also includes the class names those helpers use (`ts-*`, `dash`, `
 
 **How close the helpers are:** they produce the same markup and classes as the SSO prototype, so screens built with them look the same. Where a screen needs markup they don't offer, write it by hand with the kit's classes rather than bending a helper.
 
-**Scoping:** every class rule applies only inside the prototype's fake browser (`.hx-viewport`). The tokens (`--background`, `--muted`, `--sf-green`…) are global CSS variables, so a project's own content in the sidebar or notes can use them.
+**Scoping:** every class rule applies only inside the prototype's fake browser (`.hx-viewport`), including the Strichpunkt Sans font; the harness's chrome around it stays in the system font. The tokens (`--background`, `--muted`, `--sf-green`…) are global CSS variables, so a project's own content in the sidebar or notes can use them.
 
 **Not in the kit:** pages from other companies that a Spacefast flow passes through, like an identity provider's sign-in page or the user's AI app. Those are mocks that belong to the prototype; put them in its `project.css`.
 

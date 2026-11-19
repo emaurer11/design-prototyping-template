@@ -222,6 +222,20 @@ details.hx-fold[open] summary i { transform:rotate(180deg); }
 .hx-pick:hover { background:var(--hx-muted); }
 .hx-pick b { font-family:var(--hx-mono); font-size:13px; font-weight:400; overflow-wrap:anywhere; }
 .hx-pick span { font-size:13px; color:var(--hx-muted-fg); }
+/* h.btn and h.link outside the fake browser (in folds, cards, notes, the flow map and
+   decisions) look like the harness's own buttons; product kits only style them inside. */
+:is(.hx-side, .hx-notes, .hx-doc) .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; height:36px; padding:0 16px; border-radius:999px; border:1px solid var(--hx-border); background:transparent; color:var(--hx-fg); font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; }
+:is(.hx-side, .hx-notes, .hx-doc) .btn.w { width:100%; }
+:is(.hx-side, .hx-notes, .hx-doc) .btn.primary { background:var(--hx-ink); color:var(--hx-on-ink); border-color:transparent; }
+:is(.hx-side, .hx-notes, .hx-doc) .btn:hover { background:var(--hx-muted); }
+:is(.hx-side, .hx-notes, .hx-doc) .btn.primary:hover { opacity:.88; background:var(--hx-ink); }
+:is(.hx-side, .hx-notes, .hx-doc) .btn i { font-size:16px; }
+:is(.hx-side, .hx-notes, .hx-doc) .textlink { background:none; border:0; padding:0; color:var(--hx-muted-fg); font-size:13px; font-weight:500; cursor:pointer; }
+:is(.hx-side, .hx-notes, .hx-doc) .textlink:hover { color:var(--hx-fg); }
+/* Links in project content outside the fake browser follow the text color. */
+:is(.hx-side, .hx-notes, .hx-doc) a { color:inherit; text-underline-offset:2px; }
+.hx-lead { color:var(--hx-muted-fg); max-width:72ch; text-wrap:pretty; }
+.hx-node-note { font-size:12px; color:var(--hx-muted-fg); margin:-4px 0 10px 14px; }
 /* A sidebar card (P.cards): a short message and a button. */
 .hx-card { background:var(--hx-bg); border-radius:12px; padding:16px; box-shadow:0 0 0 1px var(--hx-border); display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
 .hx-card p { margin:0; line-height:1.4; }

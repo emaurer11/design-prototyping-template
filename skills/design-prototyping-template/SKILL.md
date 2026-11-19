@@ -70,5 +70,6 @@ references/
   conventions.md         design and prototyping rules
   bring-your-own-ui.md   product kits, real components (mount), the basic kit, making a kit
   porting.md             moving an existing prototype onto the template
+  compare-example/       scripts that compare an original and its port (from the SSO port)
   publishing.md          publishing to Spacefast and other hosts
 ```

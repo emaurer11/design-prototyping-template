@@ -94,7 +94,9 @@ function go(screen, p = {}, opts = {}) {
   S.screen = screen; S.p = clone(p); if (S.view !== "dir") S.view = "proto";
   trackPath();
   const cur = HIST[hi];
-  if (cur && cur.screen === screen && JSON.stringify(cur.p) === JSON.stringify(S.p) && JSON.stringify(cur.scn) === JSON.stringify(S.scn)) replaceHist();
+  // Same screen, same params (only the data changed, like a test result shown in place):
+  // update this history step instead of adding one.
+  if (cur && cur.screen === screen && JSON.stringify(cur.p) === JSON.stringify(S.p)) replaceHist();
   else pushHist();
   render();
   document.querySelector(".hx-stage")?.scrollTo({ top:0 });
@@ -147,7 +149,7 @@ function notesHtml(sc) {
       <div class="hx-ncol">
         ${n.when ? `<section><h3>When this shows</h3><p>${n.when}</p></section>` : ""}
         ${n.do?.length ? `<section><h3>How it behaves</h3><ul>${n.do.map(x => `<li>${x}</li>`).join("")}</ul></section>` : ""}
-        ${n.src || srcs ? `<section><h3>${n.srcLabel || "Source"}</h3>${n.src ? `<p class="hx-quote">${n.src}</p>` : ""}${srcs ? `<p class="hx-srcs">${srcs}</p>` : ""}</section>` : ""}
+        ${n.src || srcs ? `<section><h3>${n.srcLabel || META.srcLabel || "Source"}</h3>${n.src ? `<p class="hx-quote">${n.src}</p>` : ""}${srcs ? `<p class="hx-srcs">${srcs}</p>` : ""}</section>` : ""}
       </div>
       <div>${n.q?.length ? `<aside class="hx-ncol hx-q" aria-label="Open questions"><h3>Open questions</h3>${n.q.map(x => `<p>${x}</p>`).join("")}</aside>` : ""}</div>
     </div></details>`;
@@ -197,7 +199,7 @@ function guideCard(path) {
     <h2>${path.title}</h2>${path.sub ? `<p>${path.sub}</p>` : ""}
     <ol class="hx-steps">${steps}</ol>
     ${S.off ? `<div class="hx-off">You've left this path. That's fine, everything still works. Use the back arrow or restart the path to pick it up again.</div>` : ""}
-    ${finished ? `<div class="hx-done">That's the whole path. Exit to pick another one.</div>` : ""}
+    ${finished ? `<div class="hx-done">${META.doneText || "That's the whole path. Exit to pick another one."}</div>` : ""}
     <div class="hx-actions"><button type="button" class="hx-btn" data-hx="restartPath">${i("arrow-counter-clockwise")}Restart path</button><button type="button" class="hx-btn hx-sq" data-hx="copyPath" data-id="${path.id}" title="Copy link to this path" aria-label="Copy link to this path">${i("link-simple")}</button></div>
   </section>`;
 }
@@ -218,7 +220,7 @@ function switchesBody() {
     if (w.type === "select") return `<label class="hx-ctl"><span>${w.label}${sub}</span><select data-hx-scn="${w.key}" ${dis ? "disabled" : ""}>${w.options.map(([v, l]) => `<option value="${esc(v)}" ${String(S.scn[w.key]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
     return `<label class="hx-ctl"><span>${w.label}${sub}</span><span class="hx-switch"><input type="checkbox" data-hx-scn="${w.key}" ${S.scn[w.key] ? "checked" : ""} ${dis ? "disabled" : ""}><span></span></span></label>`;
   }).join("");
-  return `<p class="hx-lead-s">${S.path ? "This path set these for you. Change them to see the same steps in a different situation." : "Change these to see how the screens behave in a different situation."}</p>${rows}`;
+  return `<p class="hx-lead-s">${S.path ? (META.switchesLeadPath || "This path set these for you. Change them to see the same steps in a different situation.") : (META.switchesLead || "Change these to see how the screens behave in a different situation.")}</p>${rows}`;
 }
 function sidebar() {
   const path = currentPath();
@@ -273,7 +275,7 @@ function nodeHtml(n) {
   const v = n.state ? stateById(n.state) : null;
   const title = n.title || v?.name || "", text = n.text ?? (v?.note || "");
   const target = n.state ? `data-hx-open="${n.state}"` : n.go ? `data-go="${n.go[0]}" data-p="${enc(n.go[1])}"` : "";
-  return `<button type="button" class="hx-node ${n.kind || ""}" ${target}><b>${title}</b>${text ? `<span>${text}</span>` : ""}${n.state ? `<span class="hx-nid">${n.state}</span>` : ""}</button>`;
+  return `<button type="button" class="hx-node ${n.kind || ""}" ${target}><b>${title}</b>${text ? `<span>${text}</span>` : ""}${n.state ? `<span class="hx-nid">${n.state}</span>` : ""}</button>${n.note ? `<p class="hx-node-note">${n.note}</p>` : ""}`;
 }
 function mapView() {
   const m = P.map || {};

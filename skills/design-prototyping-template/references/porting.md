@@ -30,7 +30,7 @@ Port one area at a time (for example sign-in, then setup, then the rest). After 
 
 ## Compare old and new
 
-The check confirms each ID opens as itself; it can't tell whether the port matches the original. Compare them yourself with a small Playwright script that opens both. Keep the script in the project (`scripts/compare/`) so the comparison can be run again after later changes.
+The check confirms each ID opens as itself; it can't tell whether the port matches the original. Compare them with Playwright scripts that open both. Start from `references/compare-example/` (from the SSO port): copy it into the project's `scripts/compare/`, set the original's selectors in `lib.mjs`, and rewrite the paths' clicks and the sidebar checks. Keep the scripts in the project so the comparison can be run again after later changes.
 
 - **Every state, by ID,** in light and dark, at desktop and phone width: the markup inside the fake browser, the address bar, the notes, and a screenshot.
 - **Every guided path, click by click:** after each click, the state ID, the guide's step and a screenshot.
