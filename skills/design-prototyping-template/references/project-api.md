@@ -166,7 +166,7 @@ forms: {
 | --- | --- |
 | `api.s` | The current `{ screen, p, scn }` |
 | `api.go(screen, p)` | Go to a screen. Adds a history step (back works). |
-| `api.go(screen, p, { scn })` | Go to a screen and change the scenario in the same step: one redraw, one history entry. Use this whenever an action changes data. If the screen and its params stay the same (a result shown in place), it updates the current history step instead of adding one. |
+| `api.go(screen, p, { scn })` | Go to a screen and change the scenario in the same step: one redraw, one history entry. Use this whenever an action changes data. If the screen and its params stay the same (a result shown in place), it updates the current history step instead of adding one and keeps the scroll position, like `api.setScn`. |
 | `api.update(patch)` | Merge into the current `p` and redraw, without a history step. Use for opening menus, picking options, inline errors. |
 | `api.setScn(patch)` | Change the scenario and redraw in place, without a history step. Don't follow it with `api.go`; use `api.go(…, { scn })`. |
 | `api.openState(id)` | Open a directory state. |

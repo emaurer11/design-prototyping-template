@@ -95,11 +95,11 @@ function go(screen, p = {}, opts = {}) {
   trackPath();
   const cur = HIST[hi];
   // Same screen, same params (only the data changed, like a test result shown in place):
-  // update this history step instead of adding one.
-  if (cur && cur.screen === screen && JSON.stringify(cur.p) === JSON.stringify(S.p)) replaceHist();
-  else pushHist();
+  // update this history step instead of adding one, and keep the scroll position.
+  const inPlace = cur && cur.screen === screen && JSON.stringify(cur.p) === JSON.stringify(S.p);
+  if (inPlace) replaceHist(); else pushHist();
   render();
-  document.querySelector(".hx-stage")?.scrollTo({ top:0 });
+  if (!inPlace) document.querySelector(".hx-stage")?.scrollTo({ top:0 });
 }
 // Change the current screen's params in place (open a dropdown, pick a row): no new history step.
 function update(patch = {}) { S.p = { ...S.p, ...patch }; trackPath(); replaceHist(); render(); }
