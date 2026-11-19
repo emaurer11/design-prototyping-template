@@ -19,6 +19,7 @@ const ACTIONS = P.actions || {};
 const FORMS = P.forms || {};
 const ALIASES = P.aliases || {};          // old ID -> current ID, so shared links keep working
 const stateById = (id) => STATES.find(v => v.id === id);
+const SWITCH_KEYS = (P.switches || []).filter(w => w.key).map(w => w.key);
 
 // ---- Small helpers (also handed to the project as `h`) --------------------
 const clone = (o) => JSON.parse(JSON.stringify(o ?? null));
@@ -70,7 +71,10 @@ function resetHistory() { HIST.length = 0; HIST.push(snap()); hi = 0; history.re
 function restoreAt(k) {
   const s = HIST[k]; if (!s) return;
   const wasDir = S.view === "dir"; hi = k;
-  Object.assign(S, { view:s.view || "proto", screen:s.screen, p:clone(s.p), scn:clone(s.scn) });
+  // Sidebar switches are the reviewer's setup, so back and forward leave them as they are;
+  // every other scenario value (data the screens changed) is restored with its step.
+  const keep = Object.fromEntries(SWITCH_KEYS.filter(k => k in S.scn).map(k => [k, S.scn[k]]));
+  Object.assign(S, { view:s.view || "proto", screen:s.screen, p:clone(s.p), scn:{ ...clone(s.scn), ...keep } });
   if (S.path && s.path === S.path) { S.step = s.step; S.off = s.off; }
   else if (!S.path && s.path && s.view === "proto" && wasDir) { S.path = s.path; S.step = s.step; S.off = s.off; }
   else if (S.path) trackPath();
@@ -83,8 +87,10 @@ window.addEventListener("popstate", (e) => {
 });
 
 // Navigate to a screen (adds a history step unless nothing changed).
-function go(screen, p = {}) {
+// opts.scn changes the scenario in the same step (one redraw, one history entry).
+function go(screen, p = {}, opts = {}) {
   if (!SCREENS[screen]) { console.warn(`[prototype] No screen called "${screen}"`); return; }
+  if (opts.scn) S.scn = { ...S.scn, ...clone(opts.scn) };
   S.screen = screen; S.p = clone(p); if (S.view !== "dir") S.view = "proto";
   trackPath();
   const cur = HIST[hi];
@@ -129,6 +135,8 @@ function trackPath() {
 }
 
 // ---- Rendering -------------------------------------------------------------
+// Optional extra content: a string, or a function of (s, h) that returns one.
+const slot = (x) => typeof x === "function" ? x(ctx(), h) : (x || "");
 const notesOf = (sc) => { const n = typeof sc.notes === "function" ? sc.notes(ctx(), h) : sc.notes; return n || null; };
 function notesHtml(sc) {
   const n = notesOf(sc); if (!n) return "";
@@ -139,7 +147,7 @@ function notesHtml(sc) {
       <div class="hx-ncol">
         ${n.when ? `<section><h3>When this shows</h3><p>${n.when}</p></section>` : ""}
         ${n.do?.length ? `<section><h3>How it behaves</h3><ul>${n.do.map(x => `<li>${x}</li>`).join("")}</ul></section>` : ""}
-        ${n.src || srcs ? `<section><h3>Source</h3>${n.src ? `<p class="hx-quote">${n.src}</p>` : ""}${srcs ? `<p class="hx-srcs">${srcs}</p>` : ""}</section>` : ""}
+        ${n.src || srcs ? `<section><h3>${n.srcLabel || "Source"}</h3>${n.src ? `<p class="hx-quote">${n.src}</p>` : ""}${srcs ? `<p class="hx-srcs">${srcs}</p>` : ""}</section>` : ""}
       </div>
       <div>${n.q?.length ? `<aside class="hx-ncol hx-q" aria-label="Open questions"><h3>Open questions</h3>${n.q.map(x => `<p>${x}</p>`).join("")}</aside>` : ""}</div>
     </div></details>`;
@@ -168,10 +176,12 @@ function browserFrame(sc, id) {
     <button type="button" class="hx-id" data-hx="copyId" data-id="${id}" title="Copy a link to screen ${id}" aria-label="Screen ${id}. Copy link">${i("link-simple")}<span>${id}</span></button>
   </div>`;
 }
+// The prototype shows the screen's title; the directory names the state (name · note).
 function stateHead(id, extra = "") {
   const v = stateById(id) || {}, sc = SCREENS[S.screen] || {};
-  const name = v.name || sc.title || S.screen;
-  return `<div class="hx-meta"><h1>${name}${v.note ? ` <span class="hx-h1-note">· ${v.note}</span>` : ""}</h1>${extra}
+  const dir = S.view === "dir";
+  const name = dir ? (v.name || sc.title || S.screen) : (sc.title || v.name || S.screen);
+  return `<div class="hx-meta"><h1>${name}${dir && v.note ? ` <span class="hx-h1-note">· ${v.note}</span>` : ""}</h1>${extra}
     <button class="hx-icon-btn" type="button" data-hx="theme" aria-label="Toggle dark mode">${i("circle-half")}</button></div>`;
 }
 function guideCard(path) {
@@ -202,6 +212,8 @@ function fold(key, title, body) {
 function switchesBody() {
   const c = ctx();
   const rows = (P.switches || []).map(w => {
+    if (w.heading) return `<p class="hx-lead-s hx-ctl-h">${w.heading}</p>`;
+    if (w.show && !w.show(c)) return "";
     const dis = w.disabled ? w.disabled(c) : false, sub = w.sub ? `<span class="hx-sub">${w.sub}</span>` : "";
     if (w.type === "select") return `<label class="hx-ctl"><span>${w.label}${sub}</span><select data-hx-scn="${w.key}" ${dis ? "disabled" : ""}>${w.options.map(([v, l]) => `<option value="${esc(v)}" ${String(S.scn[w.key]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
     return `<label class="hx-ctl"><span>${w.label}${sub}</span><span class="hx-switch"><input type="checkbox" data-hx-scn="${w.key}" ${S.scn[w.key] ? "checked" : ""} ${dis ? "disabled" : ""}><span></span></span></label>`;
@@ -211,12 +223,13 @@ function switchesBody() {
 function sidebar() {
   const path = currentPath();
   const folds = [
-    ...(P.folds || []).map(f => fold(f.key, f.title, f.body(ctx(), h))),
+    ...(P.folds || []).filter(f => !f.show || f.show(ctx())).map(f => fold(f.key, f.title, f.body(ctx(), h))),
     ...((P.switches || []).length ? [fold("scn", META.switchesTitle, switchesBody())] : []),
   ].join("");
   return `<div class="hx-intro"><h2>How to use this prototype</h2>
       <p>${META.intro || "Everything on the page works, so you can click through it the way a real person would. Pick a path below for step-by-step guidance, or explore on your own."}</p></div>
     ${folds ? `<div class="hx-folds">${folds}</div>` : ""}
+    ${(P.cards || []).filter(c => !c.show || c.show(ctx(), { path:path?.id || null })).map(c => `<section class="hx-card">${c.body(ctx(), h)}</section>`).join("")}
     ${path ? guideCard(path) : pathList()}`;
 }
 function protoView() {
@@ -278,11 +291,11 @@ function mapView() {
   }).join("");
   return `<div class="hx-doc"><h1>Flow map</h1>
     <p class="hx-lead">${m.lead || "Each guided path as the states it passes through. Click a box to open that state."}</p>
-    ${body}${rows ? `${body ? `<h2>Guided paths</h2>` : ""}${rows}` : (body ? "" : `<p class="hx-empty">Add guided paths to see them here.</p>`)}</div>`;
+    ${slot(m.before)}${body}${slot(m.after)}${rows ? `${body ? `<h2>Guided paths</h2>` : ""}${rows}` : (body ? "" : `<p class="hx-empty">Add guided paths to see them here.</p>`)}</div>`;
 }
 function decView() {
   const d = P.decisions || {};
-  const sections = (d.sections || []).map(s => `<h2>${s.title}</h2><${s.numbered === false ? "ul" : "ol"}>${s.items.map(x => `<li>${x}</li>`).join("")}</${s.numbered === false ? "ul" : "ol"}>`).join("");
+  const sections = (d.sections || []).map(s => `<h2>${s.title}</h2>${s.lead ? `<p class="hx-sec-lead">${s.lead}</p>` : ""}<${s.numbered === false ? "ul" : "ol"}>${s.items.map(x => `<li>${x}</li>`).join("")}</${s.numbered === false ? "ul" : "ol"}>`).join("");
   // Open questions, gathered from every state's notes.
   const seen = new Set(), qs = [];
   const saved = clone({ screen:S.screen, p:S.p, scn:S.scn, path:S.path, step:S.step, off:S.off });
@@ -296,7 +309,8 @@ function decView() {
   return `<div class="hx-doc hx-dec"><h1>Decisions and open questions</h1>
     ${d.lead ? `<p class="hx-lead">${d.lead}</p>` : ""}${sections}
     <h2>Open questions from the screens</h2>
-    ${qs.length ? `<ul>${qs.map(([id, q]) => `<li><button type="button" class="hx-qid" data-hx-open="${id}">${id}</button>${q}</li>`).join("")}</ul>` : `<p class="hx-empty">None yet. Add <code>q</code> to a screen's notes and it shows up here.</p>`}</div>`;
+    ${qs.length ? `<ul>${qs.map(([id, q]) => `<li><button type="button" class="hx-qid" data-hx-open="${id}">${id}</button>${q}</li>`).join("")}</ul>` : `<p class="hx-empty">None yet. Add <code>q</code> to a screen's notes and it shows up here.</p>`}
+    ${slot(d.after)}</div>`;
 }
 function render() {
   if (unmount) { try { unmount(); } catch (err) { console.error(err); } unmount = null; }
@@ -380,7 +394,13 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => {
   const t = e.target;
-  if (t.dataset.hxScn) { setScn({ [t.dataset.hxScn]: t.type === "checkbox" ? t.checked : t.value }); return; }
+  if (t.dataset.hxScn) {
+    const k = t.dataset.hxScn, v = t.type === "checkbox" ? t.checked : t.value, w = (P.switches || []).find(x => x.key === k);
+    const patch = { [k]: v };
+    // onChange can change other scenario values with it (turning SSO off turns its sub-switches off).
+    const more = w?.onChange ? w.onChange(v, { ...ctx(), scn:{ ...S.scn, ...patch } }) : null;
+    setScn({ ...patch, ...(more || {}) }); return;
+  }
   const c = t.closest("[data-change]");
   if (c) runAction(c.dataset.change, c.dataset.arg, c, t.type === "checkbox" ? t.checked : t.value);
 });

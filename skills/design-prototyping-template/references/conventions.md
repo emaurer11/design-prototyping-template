@@ -47,7 +47,7 @@ How designers using this template expect prototypes to be built. These came out 
 
 ## Visual
 
-- Use a spacing scale on a 4px grid and keep it consistent across screens (the spacefast-prototype-kit skill's rules are an example).
+- Use a spacing scale on a 4px grid and keep it consistent across screens (the Spacefast kit's rules in the example's `project/spacefast/` are one example).
 - Text links aren't underlined unless the product does it.
 - Dividers inside colored notices use the neutral border color, not a tint of the notice.
 - Support dark mode and phone width (390px) without horizontal scrolling.

@@ -20,7 +20,8 @@ Rule of thumb: if it changes because the person clicked something on this page, 
 
 ```js
 meta: {
-  title: "Company SSO sign-in",       // header and page title
+  title: "Company SSO sign-in",       // header (and the browser tab, unless pageTitle is set)
+  pageTitle: "SSO sign-in prototype · Spacefast",   // browser tab title (optional)
   badge: "Prototype · Nov 17",        // small pill after the title (optional)
   logo: SF.logo,                      // SVG string shown before the title (optional)
   intro: "…",                         // sidebar intro (optional)
@@ -41,13 +42,33 @@ switches: [
 
 Switches are toggles unless `type:"select"`. Changing one redraws the current screen in place.
 
+- **Headings:** a `{ heading:"For the setup screens in Team settings:" }` entry puts a small heading between switches.
+- **Linked switches:** `onChange: (value, s) => patch` returns other scenario values to change with it. For example, turning SSO off turns its sub-switches off: `{ key:"sso", label:"SSO set up", onChange:(on) => on ? null : { verified:false, required:false } }`.
+- **Hiding:** `show: (s) => bool` hides a switch when it doesn't apply; `disabled: (s) => bool` greys it out.
+- **History:** switches are the reviewer's setup, so back and forward leave them as they are. Every other scenario value (data the screens change, like the person signing in or a setup's progress) is restored with its history step. If a value should survive back and forward, make it a switch; if it should rewind, keep it out of `switches`.
+
 ### folds (optional)
 
 Extra sidebar sections above the scenario, such as "Emails to try":
 
 ```js
-folds: [{ key:"emails", title:"Emails to try", body:(s, h) => `…html…` }],
+folds: [{ key:"emails", title:"Emails to try", body:(s, h) => `…html…`, show:(s) => true }],
 ```
+
+`show` is optional; a fold without it always shows.
+
+### cards (optional)
+
+Short sidebar messages that appear only in some states, above the guided paths. For example, a hand-off when the next step happens outside the product:
+
+```js
+cards: [{
+  show: (s, { path }) => !path && s.screen === "access" && s.p.agentPrompt,
+  body: (s, h) => `<p>The owner would now paste this prompt into their AI app.</p>${h.btn("Go to the AI app", { go:"chat", v:"outline", w:false, icon:"arrow-right" })}`,
+}],
+```
+
+`show` gets the current guided path's ID (or `null`).
 
 ### screens
 
@@ -66,7 +87,9 @@ screens: {
 
 To render real components instead (React, Web Components), give the screen `mount: (el, s, api) => { …; return cleanup; }` in place of `render`. The harness gives it an empty element inside the fake browser after each redraw and calls the cleanup before the next one. Details in `bring-your-own-ui.md`.
 
-`notes` explain the screen to reviewers. `when` is when it shows; `do` is a list of how it behaves; `q` is open questions (they also appear on the Decisions page); `src` is a short quote or citation; `links` are sources. Write them for the state on screen: notes can depend on `s`.
+`notes` explain the screen to reviewers. `when` is when it shows; `do` is a list of how it behaves; `q` is open questions (they also appear on the Decisions page); `src` is a short quote or citation, under the heading `srcLabel` (default "Source"); `links` are sources. Write them for the state on screen: notes can depend on `s`.
+
+The heading above the fake browser is the screen's `title`. The directory shows the state's `name` and `note` instead.
 
 ### states (the directory)
 
@@ -139,10 +162,13 @@ forms: {
 | --- | --- |
 | `api.s` | The current `{ screen, p, scn }` |
 | `api.go(screen, p)` | Go to a screen. Adds a history step (back works). |
+| `api.go(screen, p, { scn })` | Go to a screen and change the scenario in the same step: one redraw, one history entry. Use this whenever an action both changes data and moves on. |
 | `api.update(patch)` | Merge into the current `p` and redraw, without a history step. Use for opening menus, picking options, inline errors. |
-| `api.setScn(patch)` | Change the scenario and redraw. |
+| `api.setScn(patch)` | Change the scenario and redraw in place, without a history step. Don't follow it with `api.go`; use `api.go(…, { scn })`. |
 | `api.openState(id)` | Open a directory state. |
 | `api.h` | The helpers. |
+
+`data-act`, `data-go` and `data-state` work anywhere on the page, not only inside the fake browser: in folds, cards, notes, the flow map and decisions.
 
 Filtering a list as someone types is easiest in place: in a `data-input` action, show and hide the rows with `el.closest(…)` and DOM calls instead of redrawing, so the field keeps focus.
 
@@ -154,8 +180,9 @@ decisions: {
   sections: [
     { title:"Assumed in the prototype", items:["<b>One email per invite.</b> Bulk invites later. <span>Source</span>"] },
     { title:"API changes the design asks for", items:["…"] },
-    { title:"Not covered yet", items:["…"], numbered:false },
+    { title:"Not covered yet", lead:"A line under the heading (optional).", items:["…"], numbered:false },
   ],
+  after: (s, h) => `…html…`,   // anything after the open questions, such as a sources line (optional)
 },
 sources: [{ label:"Brief", url:"https://…" }],   // shown under every screen's notes
 ```
@@ -174,11 +201,11 @@ map: {
 },
 ```
 
-`kind` is `ok`, `bad`, `warn` (a colored dot) or `gate` (an outlined decision box).
+`kind` is `ok`, `bad`, `warn` (a colored dot) or `gate` (an outlined decision box). `map.before` and `map.after` (a string, or a function of `(s, h)`) add content above or below the columns, such as a table (`<table class="hx-table">`).
 
 ### afterRender (optional)
 
-`afterRender(s, api)` runs after each redraw, for things like focusing a field that just appeared.
+`afterRender(s, api)` runs after each redraw, for things like focusing a field that just appeared. Don't change state from it: anything that calls `api.update` or `api.setScn` redraws and runs `afterRender` again. For switches that depend on each other, use a switch's `onChange`.
 
 ## Helpers (`h`)
 
@@ -194,7 +221,22 @@ map: {
 
 ## Styling
 
-The product's look comes from the UI the project brings (see `bring-your-own-ui.md`), linked in `index.html`. Anything extra goes in `project/project.css`, scoped under `.hx-viewport`. The harness's own classes all start with `hx-`; don't use that prefix. Support dark mode: the page sets `data-theme="dark"` or follows the system, so define colors as variables and redefine them for dark, as the kits do.
+**Inside the fake browser:** the product's look comes from the UI the project brings (see `bring-your-own-ui.md`), linked in `index.html`. Anything extra goes in `project/project.css`, scoped under `.hx-viewport`. That includes mock pages from other companies, like an identity provider's sign-in page or an AI app; they belong to the project, not to a product kit.
+
+**Outside it** (folds, cards, notes, the flow map, decisions), use the harness's public classes:
+
+| Class | For |
+| --- | --- |
+| `hx-lead-s` | A small grey lead line, like the one at the top of a fold |
+| `hx-picks` on a `<ul>`, `hx-pick` on each `<button>` (with `<b>` for the value and `<span>` for the line under it) | A list of things to try, like example emails that fill a field |
+| `hx-tag` (`info`, `warn`, `ok`) | A small tag, like "API change" in notes |
+| `hx-table` | A table on the flow map or decisions |
+| `hx-muted`, `hx-mono` | Grey text; monospace text |
+| `hx-card` | Wraps each `cards` entry (added for you) |
+
+For anything else, give your own class names (never starting with `hx-`) and style them in `project.css` under `.hx-side`, `.hx-notes` or `.hx-doc`. Every other `hx-` class is the harness's own: don't use or restyle it.
+
+Support dark mode: the page sets `data-theme="dark"` or follows the system, so define colors as variables and redefine them for dark, as the kits do.
 
 ## Debugging
 

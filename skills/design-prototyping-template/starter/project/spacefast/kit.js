@@ -18,16 +18,17 @@ window.SF = {
   logo: LOGO, initials, i,
 
   // The sign-in card (apps/my AuthShell): logo, a 448px card, title and description.
-  auth: (title, desc, body) => `<div class="auth"><div class="logo">${LOGO}</div><div class="card">${title ? `<div class="card-head"><h1>${title}</h1>${desc ? `<p>${desc}</p>` : ""}</div>` : ""}${body}</div></div>`,
+  auth: (title, desc, body) => `<div class="auth"><div class="logo">${LOGO}</div><div class="card">${title ? `<div class="card-head" aria-live="polite"><h1>${title}</h1>${desc ? `<p>${desc}</p>` : ""}</div>` : ""}${body}</div></div>`,
 
   // Buttons and fields in the product's style. v: primary | secondary | outline | ghost.
-  btn: (label, o = {}) => `<button type="${o.submit ? "submit" : "button"}" class="btn ${o.v || "primary"} ${o.w === false ? "" : "w"}" ${nav(o)} ${o.disabled ? "disabled" : ""}>${o.icon ? i(o.icon) : ""}${label}</button>`,
+  // o.cls adds classes (for example "grow" or "sm"); o.badge adds a badge at the end.
+  btn: (label, o = {}) => `<button type="${o.submit ? "submit" : "button"}" class="btn ${o.v || "primary"} ${o.w === false ? "" : "w"} ${o.cls || ""}" ${nav(o)} ${o.disabled ? "disabled" : ""}>${o.icon ? i(o.icon) : ""}${label}${o.badge ? `<span class="badge">${o.badge}</span>` : ""}</button>`,
   field: ({ id, label, type = "text", value = "", placeholder = "", err = "", hint = "" }) => `<div><label class="label" for="${id}">${label}</label>
     <input class="input" id="${id}" name="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${err ? `aria-invalid="true" aria-describedby="${id}-err"` : ""}>
     ${err ? `<div class="field-err" id="${id}-err">${i("warning-circle")}${err}</div>` : hint ? `<p class="hint">${hint}</p>` : ""}</div>`,
   alert: (kind, html) => `<div class="alert ${kind === "error" ? "err" : kind === "warning" ? "warn" : "info"}" role="${kind === "info" ? "status" : "alert"}">${i(kind === "error" ? "x-circle" : kind === "warning" ? "warning" : "info")}<div class="alert-body">${html}</div></div>`,
   badge: (text) => `<span class="badge">${text}</span>`,
-  toast: (text, tone = "ok") => `<div class="toast" role="status">${i(tone === "error" ? "warning-circle" : "check-circle")}<span>${text}</span></div>`,
+  toast: (text, tone = "ok") => `<div class="toast ${tone === "error" ? "err" : ""}" role="status">${i(tone === "error" ? "warning-circle" : "check-circle")}<span>${text}</span></div>`,
 
   // The team dashboard: sidebar with logo, search and nav; main column with crumbs and a title.
   // nav: [[label, icon, { go, p, act }]]; active is the label that's selected.
@@ -40,10 +41,11 @@ window.SF = {
 
   // Team settings: a window over the dimmed dashboard, with its own nav and a close button.
   // Pages inside it (like a setup flow) replace main; never open a modal on top of it.
+  // toast: a string, or { text, tone:"error" }.
   settings: ({ title = "Team settings", nav: items = [["General", "gear"], ["Access", "users"], ["Billing", "credit-card"], ["Usage", "chart-bar"], ["Labs", "flask"], ["Activity", "clock-counter-clockwise"]], active = "Access", main = "", close = {}, sub = false, toast = "" } = {}) => `<div class="s-page ts"><div class="ts-window" role="dialog" aria-label="${esc(title)}">
       <aside class="ts-side"><h2>${title}</h2><nav aria-label="Settings">${items.map(([l, ic, o]) => `<a href="#" class="${l === active ? "on" : ""}" ${nav(o)}>${i(ic)}${l}</a>`).join("")}</nav></aside>
       <div class="ts-main ${sub ? "sub" : ""}"><button type="button" class="ts-close" ${nav(close)} aria-label="Close settings">${i("x")}</button>${main}</div>
-    </div>${toast ? window.SF.toast(toast) : ""}</div>`,
+    </div>${toast ? (typeof toast === "string" ? window.SF.toast(toast) : window.SF.toast(toast.text, toast.tone)) : ""}</div>`,
   // A settings card: title, description, then rows or an inset.
   cards: (...cards) => `<div class="ts-cards">${cards.join("")}</div>`,
   card: ({ title, desc = "", body = "", status = "", cls = "" }) => `<section class="ts-card ${cls}"><div class="ts-card-h"><h2>${title} ${status}</h2>${desc ? `<p>${desc}</p>` : ""}</div>${body}</section>`,
@@ -64,8 +66,9 @@ window.SF = {
   fact: (icon, k, v, aside = "") => `<div class="ts-fact">${i(icon)}<div class="ts-fact-t"><span class="k">${k}</span><span class="v">${v}</span></div>${aside ? `<div class="ts-fact-a">${aside}</div>` : ""}</div>`,
   value: (k, v) => `<div class="ts-val"><div><span class="k">${k}</span><code>${esc(v)}</code></div></div>`,
   hint: (text) => `<p class="ts-hint">${text}</p>`,
-  // A radio group of large options (settings choices). Put data-change="…" on the group to react.
-  radios: ({ name, value, options, change = "", disabled = false, label = "" }) => `<div class="ts-group" role="radiogroup" ${label ? `aria-label="${esc(label)}"` : ""} ${change ? `data-change="${change}"` : ""}>${options.map(o => `<label class="ts-radio ${o.value === value ? "on" : ""}"><input type="radio" name="${name}" value="${o.value}" ${o.value === value ? "checked" : ""} ${disabled ? "disabled" : ""}><span><b>${o.title}</b><span>${o.desc}</span></span></label>`).join("")}</div>`,
+  // A radio group of large options (settings choices). change names the action to run when
+  // one is picked. An option's tag (HTML) sits after its title, like a "Your agent" marker.
+  radios: ({ name, value, options, change = "", disabled = false, label = "" }) => `<div class="ts-group" role="radiogroup" ${label ? `aria-label="${esc(label)}"` : ""} ${change ? `data-change="${change}"` : ""}>${options.map(o => `<label class="ts-radio ${o.value === value ? "on" : ""}"><input type="radio" name="${name}" value="${o.value}" ${o.value === value ? "checked" : ""} ${disabled ? "disabled" : ""}><span><b>${o.title}${o.tag || ""}</b><span>${o.desc}</span></span></label>`).join("")}</div>`,
   // Filter chips with counts; the first argument is the selected label.
   chips: (selected, items) => `<div class="ts-chips">${items.map(([l, n]) => `<span class="ts-chip ${l === selected ? "on" : ""}">${l}${n !== undefined ? ` <span>${n}</span>` : ""}</span>`).join("")}</div>`,
   // A person row: avatar, name, email, optional badge.

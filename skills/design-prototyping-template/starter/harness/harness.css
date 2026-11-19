@@ -115,7 +115,6 @@ details.hx-fold summary::-webkit-details-marker { display:none; }
 details.hx-fold summary i { color:var(--hx-muted-fg); transition:transform .2s var(--hx-ease); }
 details.hx-fold[open] summary i { transform:rotate(180deg); }
 .hx-fold-body { padding:0 0 14px; }
-.hx-lead-s { margin:0 0 8px; color:var(--hx-muted-fg); font-size:12px; line-height:1.4; text-wrap:pretty; }
 .hx-ctl { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; }
 .hx-ctl .hx-sub { display:block; color:var(--hx-muted-fg); font-size:12px; line-height:1.35; }
 .hx-ctl select { height:32px; border-radius:8px; border:1px solid var(--hx-input); background:var(--hx-bg); padding:0 8px; max-width:150px; }
@@ -204,7 +203,39 @@ details.hx-fold[open] summary i { transform:rotate(180deg); }
 .hx-dec .hx-qid { font-family:var(--hx-mono); font-size:12px; border:0; background:var(--hx-muted); border-radius:6px; padding:1px 6px; cursor:pointer; margin-right:6px; }
 .hx-empty { color:var(--hx-muted-fg); }
 
+/* ---- Public classes ----
+   Projects may use these (and only these) hx- classes for their own content outside the
+   fake browser: sidebar folds and cards, notes, the flow map and decisions. */
+.hx-lead-s { margin:0 0 8px; color:var(--hx-muted-fg); font-size:12px; line-height:1.4; text-wrap:pretty; }
+.hx-ctl-h { margin:16px 0 0; }
+.hx-muted { color:var(--hx-muted-fg); }
+.hx-mono { font-family:var(--hx-mono); }
+.hx-tag { display:inline-flex; align-items:center; height:18px; padding:0 6px; border-radius:999px; background:var(--hx-muted); color:var(--hx-muted-fg); font-size:11px; font-weight:500; vertical-align:1px; white-space:nowrap; }
+.hx-tag.info { background:color-mix(in srgb,#0065db 10%,var(--hx-bg)); color:#0065db; }
+.hx-tag.warn { background:var(--hx-warn-soft); color:#a35b00; }
+.hx-tag.ok { background:var(--hx-done-soft); color:var(--hx-ok); }
+:root[data-theme="dark"] .hx-tag.info { color:#5acdff; } :root[data-theme="dark"] .hx-tag.warn { color:#fbb605; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .hx-tag.info { color:#5acdff; } :root:not([data-theme="light"]) .hx-tag.warn { color:#fbb605; } }
+/* A list of things to try (example emails, accounts): each item is a button. */
+.hx-picks { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:2px; }
+.hx-pick { width:calc(100% + 16px); margin:0 -8px; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:6px 8px; border:0; background:transparent; border-radius:6px; text-align:left; cursor:pointer; }
+.hx-pick:hover { background:var(--hx-muted); }
+.hx-pick b { font-family:var(--hx-mono); font-size:13px; font-weight:400; overflow-wrap:anywhere; }
+.hx-pick span { font-size:13px; color:var(--hx-muted-fg); }
+/* A sidebar card (P.cards): a short message and a button. */
+.hx-card { background:var(--hx-bg); border-radius:12px; padding:16px; box-shadow:0 0 0 1px var(--hx-border); display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+.hx-card p { margin:0; line-height:1.4; }
+/* Tables on the flow map or decisions. */
+.hx-table { width:100%; border-collapse:separate; border-spacing:0; margin:8px 0 28px; font-size:13px; }
+.hx-table th { text-align:left; font-weight:500; color:var(--hx-muted-fg); padding:8px 12px; font-size:12px; }
+.hx-table td { padding:10px 12px; background:var(--hx-card); vertical-align:top; }
+.hx-table tr td:first-child { border-radius:10px 0 0 10px; font-weight:500; } .hx-table tr td:last-child { border-radius:0 10px 10px 0; }
+.hx-table tr + tr td { border-top:4px solid var(--hx-bg); }
+.hx-sec-lead { margin:-4px 0 12px; color:var(--hx-muted-fg); max-width:72ch; text-wrap:pretty; }
+.hx-ncol code, .hx-doc code { font-family:var(--hx-mono); font-size:12px; background:var(--hx-well); padding:1px 5px; border-radius:4px; }
+
 @media (max-width:980px){
+  .hx-table { display:block; overflow-x:auto; }
   .hx-notes-grid { grid-template-columns:1fr; }
   .hx-layout { grid-template-columns:1fr; height:auto; }
   .hx-side { height:auto; overflow:visible; border-right:0; border-bottom:1px solid var(--hx-border); }

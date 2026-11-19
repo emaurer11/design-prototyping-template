@@ -29,4 +29,4 @@ files/demo-project.js    a small project that uses every helper
 reference.md             helpers, spacing rules, Spacefast patterns
 ```
 
-Owner: Emily Maurer.
+Owner: Emily Maurer. Kept in Emily's repo for now; not part of the a8c-design plugin.

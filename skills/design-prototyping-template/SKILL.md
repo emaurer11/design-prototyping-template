@@ -22,10 +22,15 @@ You write only the project: screens, states, paths and decisions in `project/pro
 1. Copy `starter/` from this skill to a new folder named for the project (for example `invite-flow-prototype/`). Ask the designer where if they haven't said.
 2. Read `references/project-api.md` before writing anything. It's the whole format.
 3. Read `references/conventions.md`. These are the rules designers here expect.
-4. Bring the product's UI. Read `references/bring-your-own-ui.md`: use the product's kit skill if one exists (for Spacefast, spacefast-prototype-kit), or its real components through a screen's `mount`, or the basic kit. Then remove the example's `project/spacefast/` folder and its two lines in `index.html`, unless the prototype is of Spacefast.
+4. Bring the product's UI. Read `references/bring-your-own-ui.md`: use the product's kit skill if one exists, or its real components through a screen's `mount`, or the basic kit.
+   - Remove the example's `project/spacefast/` folder and its two lines in `index.html`. For a Spacefast prototype with the Spacefast kit skill, copy the kit skill's own files in instead (they're the current version).
+   - Remove `kits/basic/` if the prototype doesn't use it.
+   - Rename the project in `package.json`.
 5. Replace the example in `project/project.js` with the project. Keep the example's structure. The example (requiring SSO when members would lose access, from the Spacefast SSO prototype) shows scenario switches, a guided path, an inline warning, a detour to another page with a way back, notes with sources, and a product kit brought into `project/`.
 6. Build and check (below) after every meaningful change, not just at the end.
 7. Publish when the designer asks (see `references/publishing.md`).
+
+**Porting an existing prototype** onto the template is different from starting one: keep every ID, path and link reviewers know, and compare old and new state by state. Read `references/porting.md`.
 
 Before building, get what you need from the designer in one round: the flow and its edge cases, the source material (brief, Figma, PRs, threads), who reviews it, and which product it's for (so you can find its kit or components). Research the source material first; quote it in each screen's notes.
 
@@ -63,5 +68,6 @@ references/
   project-api.md         the project format, field by field
   conventions.md         design and prototyping rules
   bring-your-own-ui.md   product kits, real components (mount), the basic kit, making a kit
+  porting.md             moving an existing prototype onto the template
   publishing.md          publishing to Spacefast and other hosts
 ```

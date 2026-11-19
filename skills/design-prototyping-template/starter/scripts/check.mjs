@@ -1,8 +1,8 @@
 // Check the built prototype: every directory ID opens and shows that ID, no
 // screen throws, every guided-path step has a matching state, and nothing
 // scrolls sideways at phone width.
-// Needs Playwright: `npm i -D playwright && npx playwright install chromium`
-// (skip both if your environment already has it). Run after build: `node scripts/check.mjs`.
+// Needs Playwright (`npm i -D playwright`) and a browser: Playwright's Chromium
+// (`npx playwright install chromium`) or an installed Google Chrome. Run after build: `node scripts/check.mjs`.
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -16,7 +16,13 @@ catch {
   catch { console.error("Playwright isn't installed. Run: npm i -D playwright && npx playwright install chromium"); process.exit(2); }
 }
 
-const browser = await chromium.launch();
+// Playwright's own Chromium if it's downloaded; otherwise the Chrome installed on this computer.
+let browser;
+try { browser = await chromium.launch(); }
+catch (err) {
+  try { browser = await chromium.launch({ channel:"chrome" }); console.log("Using the installed Google Chrome (Playwright's Chromium isn't downloaded)."); }
+  catch { console.error("No browser to run the checks in. Run `npx playwright install chromium`, or install Google Chrome."); process.exit(2); }
+}
 const problems = [], warnings = [];
 async function run(width, label) {
   const page = await browser.newPage({ viewport:{ width, height:900 } });

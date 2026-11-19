@@ -20,23 +20,29 @@ Every helper returns an HTML string. Navigation options are the harness's: `{ go
 | --- | --- |
 | `SF.logo` | The Spacefast wordmark SVG (use for `meta.logo` too) |
 | `SF.auth(title, desc, body)` | The sign-in card (AuthShell): logo, 448px card, title, description |
-| `SF.btn(label, { v, w, icon, submit, go, p, act })` | Product button; `v`: primary (green), secondary, outline, ghost |
+| `SF.btn(label, { v, w, icon, cls, badge, submit, go, p, act })` | Product button; `v`: primary (green), secondary, outline, ghost; `cls` adds classes like `grow` or `sm` |
 | `SF.field({ id, label, type, value, placeholder, err, hint })` | Label, input and error or hint |
 | `SF.alert(kind, html)` | `error`, `warning` or `info` alert |
-| `SF.badge(text)`, `SF.toast(text)` | Small pill; bottom-right toast |
+| `SF.badge(text)`, `SF.toast(text, tone)` | Small pill; toast (`tone:"error"` for a red one) |
 | `SF.dash({ nav, active, user, crumbs, title, main })` | Team dashboard: sidebar, search, nav, account button, main column |
-| `SF.settings({ nav, active, main, close, sub, toast })` | Team settings window over the dimmed dashboard |
+| `SF.settings({ nav, active, main, close, sub, toast })` | Team settings window over the dimmed dashboard; `toast` is a string or `{ text, tone }` |
 | `SF.cards(...)`, `SF.card({ title, desc, body, status })` | Settings cards |
 | `SF.rows(...)`, `SF.row(label, desc, ctl)`, `SF.toggle(on)` | Rows with hairlines between them |
 | `SF.inset({ icon, title, text, buttons, left })` | Grey inset: empty state, or a left-aligned summary |
 | `SF.sbtn(label, { primary, danger, disabled, … })`, `SF.sbtns(...)` | Small pill buttons for settings, right-aligned group |
 | `SF.flow({ back, title, desc, body, buttons, foot })` | A page inside the settings window (a setup step), with "← back" |
 | `SF.group(label, inner)`, `SF.fact(icon, k, v, aside)`, `SF.value(k, v)`, `SF.hint(text)` | Building blocks for setup steps |
-| `SF.radios({ name, value, options:[{ value, title, desc }], change, disabled })` | Large radio options; `change` names the action that runs when one is picked |
+| `SF.radios({ name, value, options:[{ value, title, desc, tag }], change, disabled })` | Large radio options; `change` names the action that runs when one is picked; `tag` is HTML after an option's title |
 | `SF.warn({ title, text, rows:[{ label, note, action }] })` | The dashboard's warning notice, with optional rows that each have an action |
 | `SF.chips(selected, [[label, count]])`, `SF.person(name, email, badge)` | Filter chips; a person row |
 
-The kit's CSS also includes the class names those helpers use (`ts-*`, `dash`, `auth`, `card`), so you can write the markup by hand when a helper doesn't fit.
+The kit's CSS also includes the class names those helpers use (`ts-*`, `dash`, `auth`, `card`, `pill-tag`, `w-dot` for setup step dots, `radio-row`), so you can write the markup by hand when a helper doesn't fit.
+
+**How close the helpers are:** they produce the same markup and classes as the SSO prototype, so screens built with them look the same. Where a screen needs markup they don't offer, write it by hand with the kit's classes rather than bending a helper.
+
+**Scoping:** every class rule applies only inside the prototype's fake browser (`.hx-viewport`). The tokens (`--background`, `--muted`, `--sf-green`…) are global CSS variables, so a project's own content in the sidebar or notes can use them.
+
+**Not in the kit:** pages from other companies that a Spacefast flow passes through, like an identity provider's sign-in page or the user's AI app. Those are mocks that belong to the prototype; put them in its `project.css`.
 
 ## Spacing rules (4px grid)
 

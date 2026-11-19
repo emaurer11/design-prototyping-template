@@ -4,13 +4,13 @@ The template is product-agnostic. The harness (sidebar, fake browser, directory,
 
 ## 1. A product kit, if one exists
 
-Some products have a kit: their look rebuilt as plain CSS, sometimes with small helpers, made for prototyping. Kits are their own skills, owned by people who prototype that product. For example, **spacefast-prototype-kit** has Spacefast's tokens, sign-in card, dashboard and Team settings window.
+Some products have a kit: their look rebuilt as plain CSS, sometimes with small helpers, made for prototyping. Kits are their own skills, owned by people who prototype that product. The template's example uses one: its `project/spacefast/` folder is a copy of a Spacefast kit (tokens, sign-in card, dashboard and Team settings window), which shows what a kit looks like and how a project brings it in.
 
 - Check the skills you have and the Automattic Agent Skills Directory for a kit for the product (search "prototype kit" and the product name).
 - Follow the kit's instructions. Kits put their files in the project, under `project/<product>/` (for example `project/spacefast/kit.css` and `kit.js`), and link them in `index.html`.
 - Build screens with the kit's helpers or class names, and add what it's missing from the product's real components.
 
-Kits are fast and need no setup, but they're copies: check them against the product when it matters, and say in the notes when something is approximated.
+Kits are fast and need no setup, but they're copies: check them against the product when it matters, and say in the notes when something is approximated. Pages from other companies that a flow passes through (an identity provider's sign-in page, an AI app, an email) aren't part of any product kit; mock them in the project's own `project.css`.
 
 ## 2. The product's real components
 
@@ -51,12 +51,13 @@ If you find yourself rebuilding the same product's look for a second prototype, 
 1. Build `kit.css` from the product's real tokens and components (its codebase, design system package or Figma). Scope every rule under `.hx-viewport`, define colors as variables with dark values, and don't use the `hx-` prefix.
 2. Add `kit.js` helpers only for layouts that repeat (a settings window, a dashboard shell).
 3. Write a small `demo-project.js` that uses every part, and run the template's checks on it.
-4. Write a `SKILL.md` that says what the kit covers, how to install it into a project, where it came from and who owns it. Model it on spacefast-prototype-kit.
+4. Write a `SKILL.md` that says what the kit covers, how to install it into a project, where it came from, how closely its helpers follow the real markup, and who owns it.
 5. Share it as its own skill, next to the template.
 
 ## Rules for any UI
 
-- Everything inside the fake browser is scoped under `.hx-viewport`. The harness's classes start with `hx-`; never use or restyle them.
+- Every class rule is scoped under `.hx-viewport` (the fake browser). Design tokens can be global CSS variables, so project content outside the fake browser can use them.
+- The harness's classes start with `hx-`. Don't use or restyle them, except the public ones listed in `project-api.md` › Styling.
 - Support light and dark: the page sets `data-theme="dark"` on the root or follows the system.
 - Work at 390px wide without sideways scrolling.
 - Use the harness's navigation (`data-go`, `data-state`, `data-act`, `data-form`, or `api` from components) so every state is reachable, linkable and covered by the check.
