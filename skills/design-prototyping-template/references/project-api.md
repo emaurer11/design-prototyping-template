@@ -191,6 +191,26 @@ decisions: {
 sources: [{ label:"Brief", url:"https://…" }],   // shown under every screen's notes
 ```
 
+### changes (the change log, optional)
+
+What changed in the mockups between rounds, newest first. When there's at least one entry, the header gets a **Changes** tab, the header badge opens it, and `#changes` links to it. Each entry has a **Copy** button that copies it for Slack or a P2: IDs link to their states, with a plain-text fallback.
+
+```js
+changes: [
+  { date:"Nov 20, 2026", title:"Round 2", summary:"After design review.", items:[
+    { ids:["1b"], text:"The warning groups members by domain." },
+    { ids:["1e", "2"], text:"External access has a way back to setup." },
+    { ids:["4c"], text:"Removed: the separate admin warning." },
+  ]},
+],
+changesLead: "…",   // optional: replaces the page's description
+```
+
+- **Only changes to the mockups:** screens, copy, layout, new and removed states. Not changes to how the prototype works (switches, paths, actions, harness updates).
+- **`ids`** are directory IDs. Renamed IDs resolve through `aliases`. An ID that's no longer in the prototype shows crossed out, so keep removed states' old IDs in the entry that removed them.
+- **`text`** is one short sentence a reviewer understands without opening the screen. `title` and `summary` are optional.
+- Don't edit old entries except to fix mistakes; add a new one per round.
+
 ### map (optional)
 
 The flow map draws every guided path automatically. Add hand-made columns above that when a flow has branches worth showing at a glance:

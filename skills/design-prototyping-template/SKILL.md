@@ -12,6 +12,7 @@ A prototype built from this template is one HTML page that reviewers can click t
 - **Directory:** every state, each with a short ID ("2b") people use in comments. It's live: clicking through moves the highlight.
 - **Flow map:** each guided path drawn as the states it passes through.
 - **Decisions:** the project's assumptions and asks, plus every open question from the screens' notes.
+- **Changes:** what changed in the mockups each round, by state ID, ready to copy into Slack or a P2.
 - **Notes under each screen:** when it shows, how it behaves, the source, and open questions.
 - **Links:** every state and every guided path can be linked directly. History, back/forward and dark mode come built in.
 
@@ -21,7 +22,7 @@ You write only the project: screens, states, paths and decisions in `project/pro
 
 When the designer invokes this skill without a task, or asks what it can do, don't start building. Reply briefly, in your own words, with:
 
-1. **What they get,** in two or three lines: one link where reviewers click through the flow like the real product, with guided paths, scenario switches, a directory of every state with short IDs for comments, a flow map, a decisions page, and notes under every screen.
+1. **What they get,** in two or three lines: one link where reviewers click through the flow like the real product, with guided paths, scenario switches, a directory of every state with short IDs for comments, a flow map, a decisions page, a change log, and notes under every screen.
 2. **The example to look at:** https://design-prototyping-template.space.fast/ (the Require SSO flow from the Spacefast SSO prototype). Suggest they start a guided path and try the switches.
 3. **What to bring:** the flow and its edge cases, the source material (brief, Figma, PRs, threads), who reviews it, and which product it's for.
 4. **A question:** what they'd like to prototype.
@@ -60,6 +61,7 @@ The check opens every state ID and confirms it shows that ID, that no screen thr
 - Show a mockup or describe the change before building anything large, and confirm the state ID it lands on.
 - Give state IDs when you report changes ("the empty state is now 1b"), and keep IDs stable. When you renumber, add the old ID to `aliases` so links in comments keep working.
 - When the designer sends feedback, change the smallest thing that answers it, then say which IDs changed.
+- Log every change to the mockups in `changes` (see `project-api.md`): one entry per round, newest first, each change with the state IDs it touched. Skip changes to how the prototype works. At the end of a round, offer the entry's text so the designer can post it in Slack or a P2.
 - Keep one unified UI unless a condition is really necessary; ask before adding a variant for a team size, role or plan.
 - Mark what's real today, what's proposed and what's open in the notes, so nobody mistakes a proposal for shipped behavior.
 

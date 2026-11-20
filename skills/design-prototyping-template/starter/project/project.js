@@ -200,6 +200,18 @@ window.PROJECT = {
     noop: () => {},
   },
 
+  // The change log: changes to the mockups only, newest first. Each change names the states it touched.
+  changes: [
+    { date:"Nov 20, 2026", title:"Sample entry", summary:"How a change log entry looks. Replace these with your project's changes.", items:[
+      { ids:["1b"], text:"The warning groups members by domain and says how many would lose access." },
+      { ids:["1e", "2"], text:"External access has a way back to SSO setup, and setup keeps what was chosen." },
+    ]},
+    { date:"Nov 18, 2026", title:"Sample entry", items:[
+      { ids:["1d"], text:"New state: what an admin sees. They can read the warning but can't turn SSO on." },
+      { ids:["3b"], text:"The confirmation says which mode is on." },
+    ]},
+  ],
+
   decisions: {
     lead: "What this example assumes, from the Spacefast SSO prototype. Replace these with your project's decisions and their sources.",
     sections: [

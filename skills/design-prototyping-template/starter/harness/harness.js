@@ -18,6 +18,7 @@ const DEFAULTS = JSON.parse(JSON.stringify(P.defaults || {}));
 const ACTIONS = P.actions || {};
 const FORMS = P.forms || {};
 const ALIASES = P.aliases || {};          // old ID -> current ID, so shared links keep working
+const CHANGES = P.changes || [];          // the change log, newest first
 const stateById = (id) => STATES.find(v => v.id === id);
 const SWITCH_KEYS = (P.switches || []).filter(w => w.key).map(w => w.key);
 
@@ -57,7 +58,7 @@ function applyId(id, target = S) {
   return true;
 }
 const idLink = (id) => `${location.origin.replace(/--v\d+(?=\.space\.fast$)/, "")}${location.pathname}#${id}`;
-const hashId = () => (S.view === "dir" ? "dir-" : "") + currentId();
+const hashId = () => S.view === "chg" ? "changes" : (S.view === "dir" ? "dir-" : "") + currentId();
 
 // ---- History ---------------------------------------------------------------
 // Every visit is saved with what it needs to redraw, so the fake browser's
@@ -110,6 +111,7 @@ const api = { get s() { return ctx(); }, go, update, setScn, h, openState:(id) =
 // "#4a" opens that state, "#dir-4a" opens it in the directory, "#path-x" starts a guided path.
 function openHash(raw) {
   let hsh = decodeURIComponent(raw || "");
+  if (hsh === "changes" && CHANGES.length) { if (!S.screen) applyId(P.start || STATES[0]?.id); S.view = "chg"; return true; }
   if (hsh.startsWith("path-")) { const p = ALL_PATHS.find(x => x.id === hsh.slice(5)); if (p) { beginPath(p); return true; } }
   const dir = hsh.startsWith("dir-"); if (dir) hsh = hsh.slice(4);
   if (ALIASES[hsh]) hsh = ALIASES[hsh];
@@ -320,16 +322,66 @@ function decView() {
     ${qs.length ? `<ul>${qs.map(([id, q]) => `<li><button type="button" class="hx-qid" data-hx-open="${id}">${id}</button>${q}</li>`).join("")}</ul>` : `<p class="hx-empty">None yet. Add <code>q</code> to a screen's notes and it shows up here.</p>`}
     ${slot(d.after)}</div>`;
 }
+// ---- Change log -------------------------------------------------------------
+// The project's changes to the mockups, newest first. Each change names the states it touched.
+function chgIds(c) {
+  return (c.ids || []).map(raw => {
+    const id = ALIASES[raw] || raw, v = stateById(id);
+    return v ? { id, label:raw, name:[v.name, v.note].filter(Boolean).join(" · "), v } : { id:null, label:raw, name:"" };
+  });
+}
+function chgView() {
+  const entries = CHANGES.map((e, k) => {
+    const items = (e.items || []).map(c => {
+      const ids = chgIds(c).map(x => x.id
+        ? `<button type="button" class="hx-qid" data-hx-open="${x.id}" title="${esc(x.name)}">${x.label}</button>`
+        : `<span class="hx-qid hx-qid-gone" title="No longer in the prototype">${x.label}</span>`).join("");
+      return `<li>${ids}${c.text}</li>`;
+    }).join("");
+    return `<section class="hx-chg-entry"><div class="hx-chg-head"><h2>${e.date}${e.title ? ` <span>· ${e.title}</span>` : ""}</h2>
+      <button type="button" class="hx-btn" data-hx="copyChange" data-k="${k}">${i("copy")}Copy</button></div>
+      ${e.summary ? `<p class="hx-sec-lead">${e.summary}</p>` : ""}<ul>${items}</ul></section>`;
+  }).join("");
+  return `<div class="hx-doc hx-dec hx-chg"><h1>Changes</h1>
+    <p class="hx-lead">${P.changesLead || "What changed in the screens, newest first. Click an ID to open that state. Copy an entry to paste it into Slack or a P2."}</p>
+    ${entries}</div>`;
+}
+// One entry as text for Slack or a P2: rich (IDs link to their states) with a plain-text fallback.
+function changeText(e) {
+  const plain = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
+  const head = `${META.title}: changes${e.title ? ` (${plain(e.title)})` : ""}, ${plain(e.date)}`;
+  const lines = [head], html = [`<p><b>${esc(head)}</b></p>`];
+  if (e.summary) { lines.push(plain(e.summary)); html.push(`<p>${esc(plain(e.summary))}</p>`); }
+  const lis = [];
+  for (const c of e.items || []) {
+    const ids = chgIds(c), text = plain(c.text);
+    const named = ids.map(x => x.id ? `${x.label} (${x.name})` : `${x.label} (removed)`).join(", ");
+    lines.push(`- ${named ? named + ": " : ""}${text}`);
+    ids.filter(x => x.id).forEach(x => lines.push(`  ${x.label}: ${idLink(x.id)}`));
+    lis.push(`<li>${ids.map(x => x.id ? `<a href="${esc(idLink(x.id))}">${esc(x.label)}</a> (${esc(x.name)})` : `${esc(x.label)} (removed)`).join(", ")}${ids.length ? ": " : ""}${esc(text)}</li>`);
+  }
+  html.push(`<ul>${lis.join("")}</ul>`);
+  return { text:lines.join("\n"), html:html.join("") };
+}
+function copyRich({ text, html }, done) {
+  try {
+    if (window.ClipboardItem && navigator.clipboard?.write) {
+      navigator.clipboard.write([new ClipboardItem({ "text/plain":new Blob([text], { type:"text/plain" }), "text/html":new Blob([html], { type:"text/html" }) })]).then(done, () => copy(text, done));
+      return;
+    }
+  } catch (_) {}
+  copy(text, done);
+}
 function render() {
   if (unmount) { try { unmount(); } catch (err) { console.error(err); } unmount = null; }
-  document.querySelectorAll("[data-hx-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hxView === S.view)));
+  document.querySelectorAll(".hx-seg [data-hx-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.hxView === S.view)));
   const app = document.getElementById("hx-app");
   const side = document.querySelector(".hx-side"), sideTop = side?.scrollTop || 0;
   const stageTop = document.querySelector(".hx-stage")?.scrollTop || 0;
   const sameView = render.lastView === S.view, sameScreen = render.lastScreen === S.screen;
   if (S.view === "proto") app.innerHTML = protoView();
   else if (S.view === "dir") app.innerHTML = dirView();
-  else app.innerHTML = `<div class="hx-doc-page" id="stage" tabindex="-1">${S.view === "map" ? mapView() : decView()}</div>`;
+  else app.innerHTML = `<div class="hx-doc-page" id="stage" tabindex="-1">${S.view === "map" ? mapView() : S.view === "chg" ? chgView() : decView()}</div>`;
   const ns = document.querySelector(".hx-side");
   if (ns && sameView) ns.scrollTop = sideTop;
   if (S.view === "dir") {
@@ -347,13 +399,14 @@ function render() {
 function header() {
   return `<a class="hx-skip" href="#stage">Skip to prototype</a>
   <header class="hx-top">
-    <div class="hx-name">${META.logo ? `<span class="hx-logo">${META.logo}</span><span class="hx-sep" aria-hidden="true"></span>` : ""}<span class="hx-title">${META.title}</span>${META.badge ? `<span class="hx-badge">${META.badge}</span>` : ""}</div>
+    <div class="hx-name">${META.logo ? `<span class="hx-logo">${META.logo}</span><span class="hx-sep" aria-hidden="true"></span>` : ""}<span class="hx-title">${META.title}</span>${META.badge ? (CHANGES.length ? `<button type="button" class="hx-badge hx-badge-btn" data-hx-view="chg" title="See what changed">${META.badge}</button>` : `<span class="hx-badge">${META.badge}</span>`) : ""}</div>
     <div class="hx-spacer"></div>
     <div class="hx-seg" role="group" aria-label="View">
       <button type="button" data-hx-view="proto" aria-pressed="true">Prototype</button>
       <button type="button" data-hx-view="dir" aria-pressed="false">Directory</button>
       <button type="button" data-hx-view="map" aria-pressed="false">Flow map</button>
       <button type="button" data-hx-view="dec" aria-pressed="false">Decisions</button>
+      ${CHANGES.length ? `<button type="button" data-hx-view="chg" aria-pressed="false">Changes</button>` : ""}
     </div>
   </header><div id="hx-app"></div>`;
 }
@@ -389,6 +442,7 @@ document.addEventListener("click", (e) => {
   if (d.hxPath) return startPath(d.hxPath);
   if (d.hxOpen) { applyId(d.hxOpen); S.view = "proto"; protoPlace = null; pushHist(); render(); return; }
   if (d.hx === "copyId") return copy(idLink(d.id), () => { t.classList.add("hx-copied"); t.querySelector("span").textContent = "Link copied"; setTimeout(render, 1400); });
+  if (d.hx === "copyChange") return copyRich(changeText(CHANGES[+d.k]), () => { t.innerHTML = `${i("check")}Copied`; setTimeout(() => { if (t.isConnected) t.innerHTML = `${i("copy")}Copy`; }, 1600); });
   if (d.hx === "copyPath") return copy(idLink("path-" + d.id), () => { t.innerHTML = i("check"); t.setAttribute("aria-label", "Link copied"); setTimeout(() => { if (t.isConnected) { t.innerHTML = i("link-simple"); t.setAttribute("aria-label", "Copy link to this path"); } }, 1600); });
   if (d.hx === "back") { if (hi > 0) history.back(); return; }
   if (d.hx === "forward") { if (hi < HIST.length - 1) history.forward(); return; }

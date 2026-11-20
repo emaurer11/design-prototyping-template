@@ -6,6 +6,7 @@ A template for clickable design prototypes that your AI agent builds for you. Yo
 - **Directory**: every state with a short ID ("2b") to use in comments. It's live: click through it and the list follows along.
 - **Flow map**: each guided path drawn as the states it passes through.
 - **Decisions**: the assumptions, the API changes the design asks for, and every open question from the screens.
+- **Changes**: what changed in the mockups each round, by state ID, with a Copy button for Slack or a P2.
 - **Notes** under every screen, links to every state and path, back/forward, dark mode and phone width.
 
 It started as the Spacefast SSO prototype. The template itself is product-agnostic: each prototype brings its product's UI, from a product kit, the product's real components, or a neutral basic kit.

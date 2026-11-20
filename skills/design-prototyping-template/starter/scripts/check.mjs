@@ -1,6 +1,6 @@
 // Check the built prototype: every directory ID opens and shows that ID, no
-// screen throws, every guided-path step has a matching state, and nothing
-// scrolls sideways at phone width.
+// screen throws, every guided-path step has a matching state, change log IDs
+// exist, and nothing scrolls sideways at phone width.
 // Needs Playwright (`npm install` in this folder installs it from package.json; a global
 // one or one in npx's cache works too) and a browser: Playwright's Chromium
 // (`npx playwright install chromium`) or an installed Google Chrome. Run after build: `node scripts/check.mjs`.
@@ -60,11 +60,15 @@ async function run(width, label) {
   if (width >= 500) {
     const paths = await page.evaluate(() => Proto.paths());
     for (const p of paths) for (const st of p.steps) if (!st.state) warnings.push(`Path "${p.title}", step ${st.step}: no directory state matches it ("${st.text}"). Add a state so reviewers can find it.`);
-    for (const v of ["dir", "map", "dec"]) {
+    const hasChanges = await page.locator('.hx-seg [data-hx-view="chg"]').count() > 0;
+    for (const v of ["dir", "map", "dec", ...(hasChanges ? ["chg"] : [])]) {
       errors.length = 0;
-      await page.click(`[data-hx-view="${v}"]`);
+      await page.click(`.hx-seg [data-hx-view="${v}"]`);
       if (errors.length) problems.push(`${v} view logged: ${errors.join(" | ")}`);
     }
+    // Change log IDs that aren't in the directory (fine for removed states, otherwise a typo).
+    const unknown = await page.evaluate(() => [...document.querySelectorAll(".hx-qid-gone")].map(e => e.textContent));
+    if (unknown.length) warnings.push(`Change log IDs not in the directory: ${[...new Set(unknown)].join(", ")}. Fine for removed states; otherwise fix the ID.`);
     // Links people share: a state, a directory state and a guided path, opened fresh.
     const last = ids[ids.length - 1];
     await page.goto("about:blank"); await page.goto(`${url}#${last}`); await page.waitForFunction(() => window.Proto);
@@ -74,6 +78,10 @@ async function run(width, label) {
     if (paths[0]) {
       await page.goto("about:blank"); await page.goto(`${url}#path-${paths[0].id}`); await page.waitForFunction(() => window.Proto);
       if (await page.evaluate(() => Proto.state.path) !== paths[0].id) problems.push(`A link to #path-${paths[0].id} doesn't start that path`);
+    }
+    if (hasChanges) {
+      await page.goto("about:blank"); await page.goto(`${url}#changes`); await page.waitForFunction(() => window.Proto);
+      if (await page.evaluate(() => Proto.state.view) !== "chg") problems.push("A link to #changes doesn't open the change log");
     }
     console.log(`${ids.length} states, ${paths.length} guided paths`);
   }
