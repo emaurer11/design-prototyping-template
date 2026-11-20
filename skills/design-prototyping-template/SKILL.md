@@ -1,6 +1,6 @@
 ---
 name: design-prototyping-template
-description: Build a clickable design prototype of a product flow, with guided paths, a live screen directory, state IDs for comments, a flow map and a decisions page, from this template. Use when a designer asks to prototype a flow, mock up a multi-screen feature with its edge cases and error states, or start a new prototype "in the template", and when they invoke this skill without a task or ask what it can do.
+description: "Build a clickable, multi-screen prototype of a product flow for design review: guided paths, scenario switches, a directory of every state with short IDs for comments, a flow map, decisions, a change log and notes under every screen, as one self-contained HTML page. Use when a designer wants to prototype a flow end to end with its edge cases and error states, port an existing prototype onto the template, or asks what the template can do. For exploring visual styles or page templates for a website, use design-mockups instead."
 keywords: [design, prototyping, prototype, flows, ux]
 ---
 
@@ -87,3 +87,7 @@ references/
   compare-example/       scripts that compare an original and its port (from the SSO port)
   publishing.md          publishing to Spacefast and other hosts
 ```
+
+## Task
+
+$ARGUMENTS
