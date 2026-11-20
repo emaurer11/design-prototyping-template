@@ -14,3 +14,14 @@ Any change to the template (`skills/design-prototyping-template/`) or the Spacef
 
    This is standing approval to publish over the example Space. Ask before publishing to any other Space, and never change its access.
 4. Say in your summary which example version went live.
+
+## Reinstalling the skills
+
+Copy a skill into `~/.claude/skills/` with rsync, leaving out the build output and the Spacefast CLI's local state. Publishing the example writes `starter/.spacefast/`, which links the starter to the example's Space; a prototype copied from an installed skill that has it would publish over the example.
+
+```sh
+rm -rf ~/.claude/skills/design-prototyping-template
+rsync -a --exclude dist --exclude node_modules --exclude .spacefast --exclude .DS_Store skills/design-prototyping-template ~/.claude/skills/
+```
+
+Do the same for `skills/spacefast-prototype-kit` when the kit changed.

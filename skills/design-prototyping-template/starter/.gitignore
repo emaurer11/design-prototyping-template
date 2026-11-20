@@ -4,3 +4,5 @@ dist/
 # Spacefast CLI temp files (keep .spacefast/space.json: it links the project to its Space)
 .spacefast/.spacefast-*
 .spacefast/.space-link-*.tmp
+.spacefast/state.json
+/.spacefast-*
