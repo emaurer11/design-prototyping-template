@@ -44,7 +44,7 @@ switches: [
 ],
 ```
 
-Switches are toggles unless `type:"select"`. Changing one redraws the current screen in place.
+Switches are toggles unless `type:"select"`. Changing one redraws the current screen in place. Under the list, "Restore default settings" puts every switch back to `defaults` (or to what the running path's `setup` set); it's greyed out until something changes.
 
 - **Headings:** a `{ heading:"For the setup screens in Team settings:" }` entry puts a small heading between switches.
 - **Linked switches:** `onChange: (value, s) => patch` returns other scenario values to change with it. For example, turning SSO off turns its sub-switches off: `{ key:"sso", label:"SSO set up", onChange:(on) => on ? null : { verified:false, required:false } }`.

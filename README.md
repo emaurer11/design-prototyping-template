@@ -15,8 +15,9 @@ It started as the Spacefast SSO prototype. The template itself is product-agnost
 1. **Give your agent the skill.** The skill is `skills/design-prototyping-template/`. For Spacefast prototypes, add `skills/spacefast-prototype-kit/` too.
    - Claude Code: copy the folders into `~/.claude/skills/` (or into a project's `.claude/skills/`).
    - Other agents: point them at each folder's `SKILL.md`.
-2. **Ask for a prototype**, for example: "Use the design prototyping template to prototype the invite flow from this brief, including the errors and the no-seats state."
-3. **Review it** in your browser. The agent builds `dist/index.html` and can publish it to a Space for comments.
+2. **Ask your agent what the template can do** (for example, run the skill with no task). It gives a short overview, links the example and lists what to bring.
+3. **Ask for a prototype**, for example: "Use the design prototyping template to prototype the invite flow from this brief, including the errors and the no-seats state."
+4. **Review it** in your browser. The agent builds `dist/index.html` and can publish it to a Space for comments.
 
 The agent copies `starter/` into a new folder for each prototype and only edits that copy's `project/` files.
 

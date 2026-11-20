@@ -1,6 +1,6 @@
 ---
 name: design-prototyping-template
-description: Build a clickable design prototype of a product flow, with guided paths, a live screen directory, state IDs for comments, a flow map and a decisions page, from this template. Use when a designer asks to prototype a flow, mock up a multi-screen feature with its edge cases and error states, or start a new prototype "in the template".
+description: Build a clickable design prototype of a product flow, with guided paths, a live screen directory, state IDs for comments, a flow map and a decisions page, from this template. Use when a designer asks to prototype a flow, mock up a multi-screen feature with its edge cases and error states, or start a new prototype "in the template", and when they invoke this skill without a task or ask what it can do.
 keywords: [design, prototyping, prototype, flows, ux]
 ---
 
@@ -16,6 +16,17 @@ A prototype built from this template is one HTML page that reviewers can click t
 - **Links:** every state and every guided path can be linked directly. History, back/forward and dark mode come built in.
 
 You write only the project: screens, states, paths and decisions in `project/project.js`, and styles in `project/project.css`. Never edit `harness/`.
+
+## When the designer asks what this does
+
+When the designer invokes this skill without a task, or asks what it can do, don't start building. Reply briefly, in your own words, with:
+
+1. **What they get,** in two or three lines: one link where reviewers click through the flow like the real product, with guided paths, scenario switches, a directory of every state with short IDs for comments, a flow map, a decisions page, and notes under every screen.
+2. **The example to look at:** https://design-prototyping-template.space.fast/ (the Require SSO flow from the Spacefast SSO prototype). Suggest they start a guided path and try the switches.
+3. **What to bring:** the flow and its edge cases, the source material (brief, Figma, PRs, threads), who reviews it, and which product it's for.
+4. **A question:** what they'd like to prototype.
+
+Keep it to a short message. Then follow "Start a prototype" once they answer.
 
 ## Start a prototype
 

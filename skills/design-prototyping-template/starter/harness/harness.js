@@ -220,7 +220,14 @@ function switchesBody() {
     if (w.type === "select") return `<label class="hx-ctl"><span>${w.label}${sub}</span><select data-hx-scn="${w.key}" ${dis ? "disabled" : ""}>${w.options.map(([v, l]) => `<option value="${esc(v)}" ${String(S.scn[w.key]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
     return `<label class="hx-ctl"><span>${w.label}${sub}</span><span class="hx-switch"><input type="checkbox" data-hx-scn="${w.key}" ${S.scn[w.key] ? "checked" : ""} ${dis ? "disabled" : ""}><span></span></span></label>`;
   }).join("");
-  return `<p class="hx-lead-s">${S.path ? (META.switchesLeadPath || "This path set these for you. Change them to see the same steps in a different situation.") : (META.switchesLead || "Change these to see how the screens behave in a different situation.")}</p>${rows}`;
+  const def = switchDefaults(), changed = Object.keys(def).some(k => JSON.stringify(S.scn[k]) !== JSON.stringify(def[k]));
+  const reset = `<button type="button" class="hx-link hx-ctl-reset" data-hx="resetSwitches" ${changed ? "" : "disabled"}>Restore default settings</button>`;
+  return `<p class="hx-lead-s">${S.path ? (META.switchesLeadPath || "This path set these for you. Change them to see the same steps in a different situation.") : (META.switchesLead || "Change these to see how the screens behave in a different situation.")}</p><div class="hx-ctls">${rows}</div>${reset}`;
+}
+// The switches' starting values: the project's defaults, or what the running path set.
+function switchDefaults() {
+  const path = currentPath(), base = { ...DEFAULTS, ...(path ? clone(path.setup || {}) : {}) };
+  return Object.fromEntries(SWITCH_KEYS.map(k => [k, base[k]]));
 }
 function sidebar() {
   const path = currentPath();
@@ -255,11 +262,10 @@ function dirView() {
   }).join("");
   return `<div class="hx-layout">
     <aside class="hx-side" aria-label="Screen directory">
-      <div class="hx-intro"><h2>Screen directory</h2><p>Every screen and state in the prototype, each with its own ID. Pick one to see it. Use the ID in comments, or click the label in the corner of the browser to copy a link to it.</p></div>
+      <div class="hx-intro"><h2>Screen directory</h2><p>Every screen and state in the prototype, each with its own ID.</p></div>
       <ol class="hx-dlist">${items}</ol></aside>
     <section class="hx-stage" aria-label="Screen preview">
       ${stateHead(id, `<button class="hx-btn" type="button" data-hx="openProto" title="Keep going from here in the prototype">${i("arrow-square-out")}Open in prototype</button>`)}
-      <p class="hx-hint">Everything here works: click through to follow the flow, and the list follows along. Pick any state on the left to jump to it.</p>
       ${browserFrame(sc, id)}${notesHtml(sc)}
     </section></div>`;
 }
@@ -389,6 +395,7 @@ document.addEventListener("click", (e) => {
   if (d.hx === "theme") return toggleTheme();
   if (d.hx === "exitPath" || d.hx === "restart") { restart(); return; }
   if (d.hx === "restartPath") return startPath(S.path);
+  if (d.hx === "resetSwitches") return setScn(switchDefaults());
   if (d.hx === "openProto") { S.view = "proto"; protoPlace = null; pushHist(); render(); return; }
   if (d.state) { const v = stateById(d.state); if (!v) return console.warn(`[prototype] No state "${d.state}"`); S.scn = { ...S.scn, ...clone(v.set || {}) }; return go(v.screen, v.p || {}); }
   if (d.go) return go(d.go, JSON.parse(decodeURIComponent(d.p || "%7B%7D")));
