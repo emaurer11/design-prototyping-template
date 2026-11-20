@@ -31,6 +31,7 @@ Keep it to a short message. Then follow "Start a prototype" once they answer.
 ## Start a prototype
 
 1. Copy `starter/` from this skill to a new folder named for the project (for example `invite-flow-prototype/`). Ask the designer where if they haven't said.
+   - If the copy has a `.spacefast/` folder, delete it before the first publish. It links to the template's example Space, and publishing with it would replace the example. Delete `dist/` too if it's there.
 2. Read `references/project-api.md` before writing anything. It's the whole format.
 3. Read `references/conventions.md`. These are the rules designers here expect.
 4. Bring the product's UI. Read `references/bring-your-own-ui.md`: use the product's kit skill if one exists, or its real components through a screen's `mount`, or the basic kit.

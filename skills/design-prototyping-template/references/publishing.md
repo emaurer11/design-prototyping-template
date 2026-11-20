@@ -14,6 +14,7 @@ A Space gives reviewers a stable link and comments on the page itself.
 - **First publish** (creates the Space): `npx -y spacefast@latest publish dist --prebuilt --wait --team <team> --access private --name "<Prototype name>" --slug <short-name>`. `--access private` means the designer's team only. Ask which team; default to their design team, and never publish unreleased work as public.
 - **Later publishes** go to the same Space, so the link and its comments stay: `npx -y spacefast@latest publish dist --prebuilt --wait --space <space id or slug>`. Each publish makes a new version; older versions stay reachable at `--vN` links.
 - **If a first publish is interrupted,** the Space may already exist, empty. The CLI saves it in `.spacefast/` in the project, so run the publish again from the same folder (or with `--space`) instead of creating a second Space.
+- **Before the first publish,** make sure the project has no `.spacefast/` copied from the starter. That one points at the template's example Space; delete it so the first publish creates the prototype's own.
 
 **Turn comments on everywhere.** A new Space starts with comments on version links only, which is confusing for reviewers. Turn them on for the live link too, right after the first publish:
 
