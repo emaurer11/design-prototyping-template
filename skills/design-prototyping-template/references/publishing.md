@@ -33,5 +33,5 @@ After publishing, give the designer the link and the IDs that changed. Remind re
 ## Links
 
 - A state: `<url>#2b`. In the directory: `<url>#dir-2b`.
-- A guided path: `<url>#path-<id>`.
+- A guided path: `<url>#path-<id>`. Partway through, the address is `<url>#path-<id>/3/2b` (step 3, on state 2b), which reopens the path there.
 - Links to `--vN` addresses are rewritten to the live address when copied from the page.

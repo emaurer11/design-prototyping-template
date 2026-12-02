@@ -134,8 +134,8 @@ paths: [
 - `action` adds a helper button to the current step: `{ label, act, arg }`, `{ label, go, p }` or `{ label, state }`.
 - Mark the last step `end:true`.
 - Write step text as an instruction for the reviewer ("Press Continue"), not a description of the UI.
-- Each step should land on a state that has a directory ID; the check warns when one doesn't.
-- Paths link as `#path-<id>`, and the guide has a copy-link button.
+- Each step must land on a state that has a directory ID, so reviewers can link to it and name it in comments. The check fails when one doesn't.
+- Paths link as `#path-<id>`, and the guide has a copy-link button. During the path the address bar keeps it: `#path-<id>/5/3b` is step 5 on state 3b, and `#path-<id>/4-off/2a` is off the path after step 4. A refresh or a copied address reopens the walkthrough there, and back and forward bring the guide back as it was at each step, including after a refresh.
 
 ### actions and forms
 

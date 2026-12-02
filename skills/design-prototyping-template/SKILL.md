@@ -54,7 +54,7 @@ node scripts/build.mjs     # writes dist/index.html, a single self-contained fil
 node scripts/check.mjs     # needs Playwright (see the script's header)
 ```
 
-The check opens every state ID and confirms it shows that ID, that no screen throws, that every guided-path step has a matching directory state, and that nothing scrolls sideways at 390px. Fix every problem it reports. Then click through each guided path yourself (or with Playwright) and look at screenshots of the screens you changed, in light and dark.
+The check opens every state ID and confirms it shows that ID, that no screen throws, that every guided-path step has a matching directory state, that each guided path survives a refresh and the back and forward buttons at every step, and that nothing scrolls sideways at 390px. Fix every problem it reports. Then click through each guided path yourself (or with Playwright) and look at screenshots of the screens you changed, in light and dark.
 
 ## How to work with the designer
 

@@ -58,7 +58,16 @@ function applyId(id, target = S) {
   return true;
 }
 const idLink = (id) => `${location.origin.replace(/--v\d+(?=\.space\.fast$)/, "")}${location.pathname}#${id}`;
-const hashId = () => S.view === "chg" ? "changes" : (S.view === "dir" ? "dir-" : "") + currentId();
+// The address bar. During a guided path it keeps the path: "#path-x" on the path's first
+// screen, "#path-x/3b" after that, so a refresh or a copied address reopens the walkthrough.
+function hashId() {
+  if (S.view === "chg") return "changes";
+  if (S.view === "dir") return "dir-" + currentId();
+  const id = currentId(), path = currentPath();
+  if (!path) return id;
+  if (S.step === 0 && !S.off && id === pathStartId(path)) return "path-" + path.id;
+  return `path-${path.id}/${S.step + 1}${S.off ? "-off" : ""}/${id}`;   // the step, since two steps can share a state
+}
 
 // ---- History ---------------------------------------------------------------
 // Every visit is saved with what it needs to redraw, so the fake browser's
@@ -66,25 +75,29 @@ const hashId = () => S.view === "chg" ? "changes" : (S.view === "dir" ? "dir-" :
 const HIST = []; let hi = -1;
 let protoPlace = null;   // the prototype's own place while the directory is open
 const snap = () => clone({ view:S.view === "dir" ? "dir" : "proto", screen:S.screen, p:S.p, scn:S.scn, path:S.path, step:S.step, off:S.off });
-function pushHist() { HIST.length = hi + 1; HIST.push(snap()); hi = HIST.length - 1; history.pushState({ hi }, "", "#" + hashId()); }
-function replaceHist() { HIST[hi] = snap(); history.replaceState({ hi }, "", "#" + hashId()); }
-function resetHistory() { HIST.length = 0; HIST.push(snap()); hi = 0; history.replaceState({ hi:0 }, "", "#" + hashId()); }
+// Each browser history entry also carries its snapshot, so back and forward still work
+// after a refresh (when HIST, which lives in the page, starts over).
+const entry = () => ({ hi, s:HIST[hi] });
+function pushHist() { HIST.length = hi + 1; HIST.push(snap()); hi = HIST.length - 1; history.pushState(entry(), "", "#" + hashId()); }
+function replaceHist() { HIST[hi] = snap(); history.replaceState(entry(), "", "#" + hashId()); }
+function resetHistory() { HIST.length = 0; HIST.push(snap()); hi = 0; history.replaceState(entry(), "", "#" + hashId()); }
 function restoreAt(k) {
   const s = HIST[k]; if (!s) return;
-  const wasDir = S.view === "dir"; hi = k;
+  hi = k;
   // Sidebar switches are the reviewer's setup, so back and forward leave them as they are;
   // every other scenario value (data the screens changed) is restored with its step.
   const keep = Object.fromEntries(SWITCH_KEYS.filter(k => k in S.scn).map(k => [k, S.scn[k]]));
-  Object.assign(S, { view:s.view || "proto", screen:s.screen, p:clone(s.p), scn:{ ...clone(s.scn), ...keep } });
-  if (S.path && s.path === S.path) { S.step = s.step; S.off = s.off; }
-  else if (!S.path && s.path && s.view === "proto" && wasDir) { S.path = s.path; S.step = s.step; S.off = s.off; }
-  else if (S.path) trackPath();
+  // The guide comes back exactly as it was at that step, or closes if that step had none.
+  Object.assign(S, { view:s.view || "proto", screen:s.screen, p:clone(s.p), scn:{ ...clone(s.scn), ...keep },
+    path:s.path || null, step:s.step || 0, off:!!s.off });
   render();
 }
 window.addEventListener("popstate", (e) => {
   const k = e.state?.hi;
+  if (typeof k === "number" && e.state.s) HIST[k] = e.state.s;   // an entry from before a refresh
   if (typeof k === "number" && HIST[k]) return restoreAt(k);
-  if (openHash(location.hash.slice(1))) { pushHist(); render(); }
+  // An address typed into the bar: the browser already added the entry, so fill it in.
+  if (openHash(location.hash.slice(1))) { HIST.length = hi + 1; HIST.push(snap()); hi = HIST.length - 1; history.replaceState(entry(), "", "#" + hashId()); render(); }
 });
 
 // Navigate to a screen (adds a history step unless nothing changed).
@@ -112,7 +125,21 @@ const api = { get s() { return ctx(); }, go, update, setScn, h, openState:(id) =
 function openHash(raw) {
   let hsh = decodeURIComponent(raw || "");
   if (hsh === "changes" && CHANGES.length) { if (!S.screen) applyId(P.start || STATES[0]?.id); S.view = "chg"; return true; }
-  if (hsh.startsWith("path-")) { const p = ALL_PATHS.find(x => x.id === hsh.slice(5)); if (p) { beginPath(p); return true; } }
+  if (hsh.startsWith("path-")) {
+    // "#path-x" starts the path. "#path-x/5/3b" reopens it at step 5 on state 3b, and
+    // "#path-x/4-off/2a" off the path after step 4 (a refreshed or copied address).
+    const [pid, at, sid] = hsh.slice(5).split("/"), p = ALL_PATHS.find(x => x.id === pid);
+    if (!p) return false;
+    const v = sid && stateById(ALIASES[sid] || sid);
+    if (!v) { beginPath(p); return true; }
+    Object.assign(S, { view:"proto", screen:v.screen, p:clone(v.p || {}), scn:{ ...clone(DEFAULTS), ...clone(p.setup || {}), ...clone(v.set || {}) },
+      path:p.id, step:Math.min(Math.max((parseInt(at, 10) || 1) - 1, 0), p.steps.length - 1), off:false });
+    if (/-off$/.test(at || "")) { S.off = true; return true; }
+    // Keep the step if the state still fits it; otherwise find the step it fits.
+    let fits = false; try { fits = !!p.steps[S.step].at(ctx()); } catch (_) {}
+    if (!fits) { S.step = 0; trackPath(); }
+    return true;
+  }
   const dir = hsh.startsWith("dir-"); if (dir) hsh = hsh.slice(4);
   if (ALIASES[hsh]) hsh = ALIASES[hsh];
   if (applyId(hsh)) { S.view = dir ? "dir" : "proto"; S.dirId = hsh; return true; }
@@ -128,6 +155,14 @@ function beginPath(p) {
   else { const [screen, params] = p.start || [STATES[0]?.screen, {}]; S.screen = screen; S.p = clone(params || {}); S.scn = clone(DEFAULTS); }
   Object.assign(S, { view:"proto", path:p.id, step:0, off:false, scn:{ ...S.scn, ...clone(p.setup || {}) } });
   trackPath();
+}
+// The state a path opens on, so the address can stay "#path-x" there.
+function pathStartId(p) {
+  const t = {};
+  if (p.startState && stateById(p.startState)) applyId(p.startState, t);
+  else { const [screen, params] = p.start || [STATES[0]?.screen, {}]; Object.assign(t, { screen, p:clone(params || {}), scn:clone(DEFAULTS) }); }
+  t.scn = { ...t.scn, ...clone(p.setup || {}) };
+  return currentId(t);
 }
 function startPath(id) { const p = ALL_PATHS.find(x => x.id === id); if (!p) return; beginPath(p); pushHist(); render(); }
 // Move forward when the current screen matches a later step; mark the path left when none match.
@@ -500,15 +535,21 @@ function restart() {
 }
 document.title = P.meta?.pageTitle || META.title;
 document.body.insertAdjacentHTML("afterbegin", header());
-const startHash = location.hash.slice(1);   // read before restart() rewrites the address
+const startHash = location.hash.slice(1), saved = history.state;   // read before restart() rewrites them
 restart();
-if (startHash && openHash(startHash)) { resetHistory(); render(); }
+if (typeof saved?.hi === "number" && saved.s) {
+  // A refresh: reopen exactly this step (guide, switches and all) and keep its place in history.
+  Object.assign(S, clone(saved.s)); HIST.length = 0; hi = saved.hi; HIST[hi] = snap();
+  history.replaceState(entry(), "", "#" + hashId()); render();
+} else if (startHash && openHash(startHash)) { resetHistory(); render(); }
 
 // For scripts/check.mjs and for debugging in the console.
 window.Proto = {
   ids:() => STATES.map(v => v.id),
   open:(id) => { const ok = openHash(id); if (ok) { resetHistory(); render(); } return ok; },
   currentId:() => currentId(),
+  // Go to a state the way a link inside a screen does: keeps the guided path and adds a history step.
+  visit:(id) => { const v = stateById(id); if (!v) return false; S.scn = { ...S.scn, ...clone(v.set || {}) }; go(v.screen, v.p || {}); return true; },
   paths:() => ALL_PATHS.map(p => ({ id:p.id, title:p.title, steps:p.steps.map((st, j) => ({ step:j + 1, text:st.text, state:stateForStep(st, p) })) })),
   screens:() => Object.keys(SCREENS),
   get state() { return clone(S); },
